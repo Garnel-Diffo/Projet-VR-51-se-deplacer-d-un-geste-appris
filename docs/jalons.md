@@ -2,13 +2,19 @@
 
 Projet **VR-51 : se déplacer d'un geste appris**, du 30 novembre 2026 au 10 janvier 2027
 (fermeture le dimanche 10 janvier 2027 à 23 h 59, heure de Douala). Chaque jalon se ferme le dimanche
-à 23 h 59 : tout commit utile de la semaine doit être **poussé avant**.
+à 23 h 59 ; la plateforme date un commit du jour où elle le voit : **on pousse au plus tard le
+samedi soir**.
 
 ## Ce que le projet doit montrer
 
-Dans une salle de club d'informatique rebâtie au mètre, qui fonctionne dans le simulateur (sans casque),
-on ne se déplace plus avec des boutons : on **trace un geste avec la manette**, et un petit réseau,
-entraîné par l'équipe, le reconnaît. Quatre points sont exigés par le sujet :
+Le tronc commun (cadre du projet) : rebâtir au mètre une pièce réelle, que l'équipe mesure, pour une
+personne réelle ; tête et deux yeux justes ; cadence mesurée ; cinq objets chargés, saisis et posés ;
+un mode de déplacement ; un panneau et un son placés ; une pièce qui se garde ; une image soumise sans
+erreur ; un paquet livré pour le simulateur sous Windows. Tout fonctionne dans le simulateur, sans casque.
+
+Notre sujet (VR-51) : dans la salle du club d'informatique, on ne se déplace plus avec des boutons : on
+**trace un geste avec la manette**, et un petit réseau, entraîné par l'équipe, le reconnaît. Quatre
+points sont exigés par le sujet :
 
 1. au moins **cinq gestes** enregistrés par l'équipe **et par dix personnes**, **cinquante fois chacun**,
    en données brutes dans le dépôt ;
@@ -16,42 +22,41 @@ entraîné par l'équipe, le reconnaît. Quatre points sont exigés par le sujet
    l'application ;
 3. la reconnaissance est **mesurée** : taux de réussite, confusions entre gestes, délai entre la fin du
    geste et le déplacement ;
-4. un geste mal reconnu **ne déplace rien**, plutôt qu'un déplacement faux. Le point difficile : montrer
-   que le réseau reconnaît aussi les gestes d'une personne qu'il n'a **jamais vue**. L'étude doit le
-   montrer, pas le supposer.
+4. un geste mal reconnu **ne déplace rien**, plutôt qu'un déplacement faux. Le point difficile :
+   montrer que le réseau reconnaît aussi les gestes d'une personne qu'il n'a **jamais vue**.
 
-La tâche chronométrée de l'étude : aller toucher quatre repères posés dans la pièce, dans l'ordre
-affiché, avec deux déplacements comparés : le geste appris et un déplacement classique.
+Pour ANI-IA-5089 : une **étude mesurée** de deux modes de déplacement (geste appris contre déplacement
+continu, décision D2) sur une tâche chronométrée (toucher quatre repères posés dans la pièce, dans
+l'ordre affiché), avec **au moins cinq personnes** ; protocole commité **avant** la première passation.
 
-## Les jalons
+## Les jalons (objectifs du cadre, et notre part)
 
-| Jalon | Dates | Objectif | Preuve attendue dans le dépôt |
-|-------|-------|----------|-------------------------------|
-| 1 | 30 nov. - 6 déc. | Cadrage : dépôt, architecture, gestes, format des données, prétraitement commun Python et C++ | `docs/`, `src/geste/pretraitement.*`, `ml/pretraitement.py`, tests qui passent |
-| 2 | 7 - 13 déc. | La salle mesurée au mètre dans le simulateur, déplacement classique, quatre repères et chronomètre | mesures de la salle, application qui s'ouvre, tâche chronométrée avec déplacement classique |
-| 3 | 14 - 20 déc. | L'enregistreur de gestes (manette virtuelle), essai à blanc dans l'équipe, validateur de données | enregistreur, premières données réelles de l'équipe, rapport du validateur |
-| 4 | 21 - 27 déc. | Collecte auprès de dix personnes, entraînement Python, validation par personne laissée de côté | `donnees/brutes/` complet, scripts d'entraînement et d'évaluation, premiers chiffres |
-| 5 | 28 déc. - 3 janv. | Passage avant en C++, parité avec Python, rejet des gestes incertains, délai mesuré | `src/geste/reseau.*`, test de parité, mesure du délai |
-| 6 | 4 - 10 janv. | Étude finale (geste appris contre déplacement classique), rapport, vidéo, soutenance | rapport avec chiffres reproductibles, dépôt nettoyé |
+| Jalon | Dates | Objectif du cadre | Notre part du sujet | Preuve attendue dans le dépôt |
+|-------|-------|-------------------|---------------------|-------------------------------|
+| S1 | 30 nov. - 6 déc. | `docs/PIECE.md` (cotes, photos, personne servie) ; pièce vide aux cotes ; tête et deux yeux dans le simulateur ; temps d'image mesuré par chaque membre | prétraitement commun Python et C++ testé, protocole et validateur | `docs/PIECE.md` rempli, `src/piece/`, `MESURES.md`, `src/geste/pretraitement.*` |
+| S2 | 7 - 13 déc. | cinq objets chargés, saisis et posés ; le déplacement ; **protocole de l'étude** | déplacement classique ; manette virtuelle vérifiée avec NKXR (décision D1) | `src/interaction/`, `docs/ETUDE.md` (protocole, avant toute passation) |
+| S3 | 14 - 20 déc. | panneau lisible dans l'espace, son placé | enregistreur de gestes, essai à blanc dans l'équipe, début de la collecte | `src/interface/`, enregistreur, premières données réelles |
+| S4 | 21 - 27 déc. (léger) | coût de la stéréo mesuré, une optimisation mesurée avant et après | collecte auprès de dix personnes, entraînement Python, passage avant C++ | `donnees/brutes/`, `MESURES.md`, scripts d'entraînement, parité |
+| S5 | 28 déc. - 3 janv. (léger) | la pièce se garde et se recharge ; passation des cinq personnes (étude) | rejet des gestes incertains, délai mesuré, passation | sauvegarde de la pièce, `donnees/etude/` |
+| S6 | 4 - 10 janv. | paquet, essai de la personne servie (`docs/ESSAI.md`), vidéo, rapport de 6 pages, étude de 4 pages, étiquette `v1.0` | étude finale | release `v1.0`, `RAPPORT.md`, `docs/ETUDE.md`, `docs/ESSAI.md` |
 
 ## Risques connus (à regarder chaque semaine)
 
-- **Recruter dix personnes** : environ 25 minutes chacune. Commencer à fixer les créneaux dès le jalon 3,
+- **Retard sur S1** : la pièce n'est pas mesurée et ni la scène, ni les deux yeux, ni la cadence ne sont
+  faits au 6 décembre. Rattrapage prévu dans la semaine 2, dite dans le journal.
+- **Recruter dix personnes** : environ 25 minutes chacune. Commencer à fixer les créneaux dès S3,
   car la collecte tombe pendant les fêtes de fin d'année.
-- **La manette du simulateur** n'a pas de trajectoire propre (voir `docs/architecture.md`) : la manette
-  virtuelle de l'application est à vérifier au jalon 2 avant d'enregistrer quoi que ce soit.
-- **Le rejet** (un geste douteux ne déplace rien) se règle sur des données réelles : impossible avant le
-  jalon 4. Le plan d'évaluation (`docs/plan-evaluation.md`) fixe à l'avance comment on le mesure.
+- **Le calendrier de l'étude est serré** : la passation (S5) demande un réseau déjà branché dans
+  l'application. Le passage avant C++ est donc visé pour la fin de S4, avec les données déjà collectées.
+- **La manette du simulateur** n'a pas de trajectoire propre (décision D1) : la manette virtuelle est
+  à vérifier en S2 avant d'enregistrer quoi que ce soit.
+- **Le rejet** (un geste douteux ne déplace rien) se règle sur des données réelles : impossible avant les
+  données de S4. `docs/plan-evaluation.md` fixe à l'avance comment on le mesure.
+- **La bibliothèque standard** : le cadre demande les types du moteur là où il a l'équivalent ; le
+  prétraitement C++ est à reprendre avant son intégration (voir D3).
 - **Le kit du moteur** n'est pas redistribuable : il n'est pas dans ce dépôt (voir `README.md`).
 
-## Qui fait quoi (proposition de départ, à ajuster ensemble)
+## Qui fait quoi
 
-Chaque membre doit pouvoir expliquer **toutes** les parties à la soutenance ; la répartition ci-dessous
-ne sert qu'à avancer sans se marcher dessus.
-
-- **Lead** (propriétaire du dépôt) : application C++ (fenêtre, salle, session NKXR, manette virtuelle,
-  enregistreur, déplacement), prétraitement C++, passage avant C++.
-- **Binôme** : protocole et consentement, validateur de données, collecte et suivi des personnes,
-  plan d'évaluation, scripts Python d'entraînement et d'évaluation.
-- **Ensemble** : relire les parties de l'autre, mesurer la salle, faire passer les personnes, rédiger
-  le rapport et préparer la soutenance.
+Voir [`EQUIPE.md`](../EQUIPE.md) : un responsable par module. Chaque membre doit pouvoir expliquer
+**toutes** les parties à la soutenance ; la répartition ne sert qu'à avancer sans se marcher dessus.
