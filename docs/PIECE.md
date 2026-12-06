@@ -28,8 +28,8 @@ Cotes en mètres, au centimètre près ou mieux. « Photo » renvoie au nom du f
 
 | N° | Cote | Mesure (m) | Mesurée par | Date | Photo |
 |----|------|------------|-------------|------|-------|
-| 1 | Longueur de la pièce (mur le plus long) | | | | |
-| 2 | Largeur de la pièce | | | | |
+| 1 | Longueur de la pièce (mur le plus long) | 6,00 | A (valeur donnée par A ; à vérifier au mètre ruban avec B) | 2026-12-06 | |
+| 2 | Largeur de la pièce | 6,00 | A (idem) | 2026-12-06 | |
 | 3 | Hauteur sous plafond | | | | |
 | 4 | Largeur de la porte | | | | |
 | 5 | Hauteur de la porte | | | | |

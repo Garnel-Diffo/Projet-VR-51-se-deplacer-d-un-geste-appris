@@ -1,0 +1,7 @@
+nom,valeur_m
+# Cotes de la salle, en mètres (point décimal). Source : docs/PIECE.md.
+# longueur et largeur : valeurs données par A le 2026-12-06, à vérifier au mètre ruban avec B.
+longueur,6.00
+largeur,6.00
+# hauteur sous plafond : PAS ENCORE MESURÉE. Le programme src/piece/salle.cpp refuse de démarrer
+# tant que cette cote manque. Ajouter la ligne « hauteur,X.XX » après la mesure.
