@@ -1,0 +1,24 @@
+# Fichiers produits par la compilation et les tests (jamais versionnés)
+build/
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Poids et sorties d'entraînement volumineux : on versionne seulement ce qui est livré
+ml/sorties/
+*.npz
+
+# Éditeurs et système
+.vscode/
+.idea/
+.vs/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,12 @@
+# Fins de ligne LF partout dans le dépôt, quel que soit le système de chacun.
+* text=auto eol=lf
+
+# Les fichiers de données et de référence doivent rester octet pour octet identiques
+# (les tests comparent des nombres à 1e-9 près : pas de conversion de fins de ligne).
+*.csv text eol=lf
+*.txt text eol=lf
+
+# Binaires
+*.png binary
+*.jpg binary
+*.bin binary
