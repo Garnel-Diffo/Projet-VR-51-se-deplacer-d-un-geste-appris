@@ -78,8 +78,9 @@ def main():
     analyse.add_argument("--a-blanc", action="store_true", help="n'écrit rien, montre le plan")
     analyse.add_argument("--oui", action="store_true", help="ne demande pas confirmation")
     options = analyse.parse_args()
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+    for flux in (sys.stdout, sys.stderr):
+        if hasattr(flux, "reconfigure"):
+            flux.reconfigure(encoding="utf-8")
 
     if not os.path.isdir(os.path.join(RACINE, ".git")):
         raise SystemExit("Ce dossier n'est pas un dépôt git cloné (pas de .git à la racine).")
