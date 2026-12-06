@@ -1,0 +1,82 @@
+"""Lance tous les tests du dépôt : Python (unittest) puis C++ (compilé à la volée).
+
+Usage, depuis n'importe où :  python outils/lancer_les_tests.py [--exiger-cpp]
+
+Le test C++ a besoin d'un compilateur C++17 : clang++, g++, c++ (variable CXX prioritaire) ou le
+module Python « ziglang » (python -m pip install ziglang). Sans compilateur, le test C++ est
+signalé « NON TESTÉ » ; avec --exiger-cpp, c'est alors un échec.
+
+Code de retour : 0 si tout ce qui a été lancé passe, 1 sinon.
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+import unittest
+
+RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EXE = os.path.join(RACINE, "build", "test_pretraitement" + (".exe" if os.name == "nt" else ""))
+
+
+def tests_python():
+    print("== Tests Python ==")
+    sys.path.insert(0, RACINE)
+    suite = unittest.defaultTestLoader.discover(os.path.join(RACINE, "tests"))
+    resultat = unittest.TextTestRunner(verbosity=1).run(suite)
+    return resultat.wasSuccessful()
+
+
+def trouver_compilateur():
+    """Rend la commande de base d'un compilateur C++ (liste), ou None."""
+    cxx = os.environ.get("CXX")
+    if cxx and shutil.which(cxx):
+        return [cxx]
+    for nom in ("clang++", "g++", "c++"):
+        if shutil.which(nom):
+            return [nom]
+    sonde = subprocess.run([sys.executable, "-m", "ziglang", "version"],
+                           capture_output=True, text=True)
+    if sonde.returncode == 0:
+        return [sys.executable, "-m", "ziglang", "c++"]
+    return None
+
+
+def tests_cpp(exiger):
+    print("== Test C++ (parité avec Python) ==")
+    compilateur = trouver_compilateur()
+    if compilateur is None:
+        print("NON TESTÉ : aucun compilateur C++ trouvé (clang++, g++, c++, ou pip install ziglang).")
+        return not exiger
+    os.makedirs(os.path.dirname(EXE), exist_ok=True)
+    commande = compilateur + [
+        "-std=c++17", "-Wall", "-Wextra", "-pedantic", "-I", os.path.join(RACINE, "src"),
+        os.path.join(RACINE, "tests", "cpp", "test_pretraitement.cpp"),
+        os.path.join(RACINE, "src", "geste", "pretraitement.cpp"),
+        "-o", EXE,
+    ]
+    print("compilation avec :", "zig c++" if len(compilateur) > 1 else compilateur[0])
+    compilation = subprocess.run(commande, cwd=RACINE, capture_output=True, text=True)
+    sys.stdout.write(compilation.stdout + compilation.stderr)
+    if compilation.returncode != 0:
+        print("ÉCHEC de la compilation")
+        return False
+    execution = subprocess.run([EXE], cwd=RACINE)
+    return execution.returncode == 0
+
+
+def main():
+    # Même affichage sur tous les terminaux (accents) et sorties dans l'ordre où elles sont écrites.
+    sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
+    sys.stderr.reconfigure(encoding="utf-8", line_buffering=True)
+    exiger = "--exiger-cpp" in sys.argv[1:]
+    python_ok = tests_python()
+    cpp_ok = tests_cpp(exiger)
+    print("== Bilan ==")
+    print("Python :", "ok" if python_ok else "ÉCHEC")
+    print("C++    :", "ok" if cpp_ok else "ÉCHEC")
+    return 0 if (python_ok and cpp_ok) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
