@@ -47,7 +47,7 @@ def tests_cpp(exiger):
     compilateur = trouver_compilateur()
     if compilateur is None:
         print("NON TESTÉ : aucun compilateur C++ trouvé (clang++, g++, c++, ou pip install ziglang).")
-        return not exiger
+        return False if exiger else None
     os.makedirs(os.path.dirname(EXE), exist_ok=True)
     commande = compilateur + [
         "-std=c++17", "-Wall", "-Wextra", "-pedantic", "-I", os.path.join(RACINE, "src"),
@@ -74,8 +74,9 @@ def main():
     cpp_ok = tests_cpp(exiger)
     print("== Bilan ==")
     print("Python :", "ok" if python_ok else "ÉCHEC")
-    print("C++    :", "ok" if cpp_ok else "ÉCHEC")
-    return 0 if (python_ok and cpp_ok) else 1
+    # None veut dire « non testé » : ce n'est pas un échec, mais ce n'est pas non plus un succès.
+    print("C++    :", "NON TESTÉ" if cpp_ok is None else ("ok" if cpp_ok else "ÉCHEC"))
+    return 0 if (python_ok and cpp_ok is not False) else 1
 
 
 if __name__ == "__main__":
