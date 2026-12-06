@@ -158,7 +158,9 @@ class TestDisposition(AvecArbre):
         self.assertTrue(any("brutes" in e and "absent" in e for e in erreurs))
 
     def test_dossier_inexistant_donne_le_code_2(self):
-        self.assertEqual(valider_donnees.main(["--donnees", os.path.join(self.donnees, "rien")]), 2)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = valider_donnees.main(["--donnees", os.path.join(self.donnees, "rien")])
+        self.assertEqual(code, 2)
 
 
 class TestEssais(AvecArbre):
