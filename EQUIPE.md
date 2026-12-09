@@ -7,7 +7,7 @@ dans son module, questions sur ses propres commits). Les deux membres lisent le 
 | Membre | Compte GitHub | Rôle |
 |--------|---------------|------|
 | A | `Garnel-Diffo` | propriétaire du dépôt, lead |
-| B | à renseigner par B au premier commit de ce fichier | binôme |
+| B |douanlabrunachroique | binôme |
 
 ## Répartition des modules
 
