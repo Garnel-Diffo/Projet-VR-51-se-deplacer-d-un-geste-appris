@@ -27,7 +27,7 @@ jalon S2 que l'application peut lire les déplacements bruts de la souris pendan
 aussi. Si ce n'est pas possible, on revient à une variante de A ou à une lecture des flèches. Rien
 dans les données ne dépend de ce choix : une trace est un tableau de positions horodatées.
 
-### D2. Quel déplacement de référence pour l'étude ? (proposée le 6 décembre, A, à valider par B)
+### D2. Quel déplacement de référence pour l'étude ? (proposée le 6 décembre par A, validée par B le 10 décembre)
 
 **Problème.** L'étude compare deux modes de déplacement sur une tâche chronométrée (aller toucher
 quatre repères). Le mode appris est celui du sujet ; il faut choisir l'autre, et dire pourquoi.
