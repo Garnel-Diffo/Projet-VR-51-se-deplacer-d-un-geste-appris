@@ -8,7 +8,7 @@ dans ce fichier n'est pas un résultat du projet. Les cases vides sont des mesur
 | Nom | Membre | Processeur | Mémoire | Carte graphique | Système | Note |
 |-----|--------|------------|---------|-----------------|---------|------|
 | A | A (lead) | Intel Core i5-5300U, 2 cœurs / 4 threads | 8 Go | Intel HD 5500 (intégrée) | Windows 10 (19045) | machine lente : toute mesure est donnée avec ce contexte |
-| bruna|  (binôme) | Intel Core i7-3540M à 3,0 GHz (2 cœurs physiques, 4 threads) | 8 Go de RAM|Intel(R) HD graphics '4000  |Windows 10 Professionnel 64 bits (build 19045) | machine qui derange tres souvent|
+| B|  B(binôme) | Intel Core i7-3540M à 3,0 GHz (2 cœurs physiques, 4 threads) | 8 Go de RAM|Intel(R) HD graphics 4000  |Windows 10 Professionnel 64 bits (build 19045) | machine qui derange tres souvent|
 
 ## Prétraitement des traces (S1)
 
