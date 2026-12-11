@@ -50,8 +50,12 @@ KIT=<dossier du kit R3D> NKXR=<Kernel/Runtime/NKXR/src du moteur> EXT=<en-têtes
 SORTIE=<dossier hors du dépôt>/salle.exe bash outils/construire.sh
 ```
 
-Le script et ses variables sont décrits dans son en-tête (`outils/construire.sh`). Compter de 6 à
-17 minutes sur la machine A.
+Le script et ses variables sont décrits dans son en-tête (`outils/construire.sh`). Essayé le
+11 décembre sur la machine A, depuis le dossier du dépôt (dont le chemin contient une apostrophe
+typographique, sans gêne pour le compilateur) : 32 minutes, parce qu'il recompile aussi les sources
+de NKXR, et l'exécutable produit a fait sa capture. Ce premier lancement a pris 12 minutes, alors
+qu'une capture prend d'habitude moins d'une minute : la machine était chargée, et un exécutable
+neuf est souvent analysé par l'antivirus (cause non vérifiée).
 
 ## Vérifications faites
 
