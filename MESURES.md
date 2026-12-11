@@ -46,6 +46,47 @@ mesure quand il existe). Ne pas recopier le chiffre de l'autre machine.
 |--------|--------|---------|------|
 | Écart maximal entre les cotes de `docs/PIECE.md` et la scène (limite : 2 cm) | | test sur les cotes | |
 
+## Les deux yeux : le relief (S1, vérifié en S2)
+
+Méthode : `salle capturer image.png --depuis 5.6,-0.4,45 2> journal.txt` (640 x 720 par œil, écart
+interpupillaire 0,063 m, regard incliné de 20 degrés vers le bas), puis
+`python outils/mesurer_relief.py image.png journal.txt --depot <dépôt>`. Le script recalcule, à partir
+de la caméra de chaque œil écrite dans le journal, où le haut rouge du mètre debout (x = largeur / 2,
+y = 0,95 m, 2 cm du mur du fond) doit tomber dans chaque image, et mesure le centre de ses pixels
+rouges. La disparité est x gauche - x droite. Salle d'essai de 6 x 6 m (la hauteur 2,80 m y est une
+valeur de test, pas une mesure) ; le repère est au fond, à environ 6,2 m des yeux.
+
+| Version du programme | Œil gauche : prévu / mesuré (px) | Œil droit : prévu / mesuré (px) | Disparité prévue | Disparité mesurée | Machine | Date |
+|----------------------|----------------------------------|---------------------------------|------------------|-------------------|---------|------|
+| première version (un tampon de commandes pour les deux yeux) | 514,35 / 508,68 | 508,63 / 508,68 | 5,73 px | **0,00 px** | A | 2026-12-11 |
+| corrigée (un tampon par œil, soumis avant l'œil suivant) | 514,35 / 514,38 | 508,63 / 508,68 | 5,73 px | **5,70 px** | A | 2026-12-11 |
+
+**Ce que ça montre.** Dans la première version, l'œil gauche tombait exactement là où tombait l'œil
+droit : il était dessiné avec la caméra de l'œil droit, donc sans relief. La cause : sous DirectX 11,
+le tampon de commandes du moteur est rejoué seulement à la soumission, alors que la caméra et les
+matrices des objets sont écrites tout de suite, aux mêmes endroits pour les deux yeux. Le défaut se
+voyait aussi sur l'armoire, dessinée dans l'œil gauche avec la matrice d'un autre objet quand l'ordre
+de tri des deux yeux différait. Après correction, chaque œil tombe à 0,12 px au plus de sa prévision.
+Ce n'est qu'un repère, à une seule distance : la disparité à d'autres distances n'est pas mesurée.
+
+## La souris brute avec le simulateur (décision D1, S2)
+
+Méthode : `salle souris` (fenêtre 960 x 540 au premier plan, personne ne touche la souris). Le
+programme s'envoie 40 déplacements relatifs de (6, 2) comptes par `SendInput`, un par image, et lit
+les déplacements bruts (`NkMouseRawEvent`) comme le fera la manette virtuelle.
+
+| Mesure | Valeur | Machine | Date |
+|--------|--------|---------|------|
+| Envoyé | 240 et 80 comptes, en 40 déplacements | A | 2026-12-11 |
+| Reçu par l'application | 240 et 80 comptes, en 40 événements | A | 2026-12-11 |
+| Rotation de la tête du simulateur | lacet -34,377 degrés, tangage -11,459 degrés | A | 2026-12-11 |
+| Rotation attendue (0,0025 rad par compte, la sensibilité écrite dans `NkXrSimulatorBackend.cpp`) | lacet -34,377 degrés, tangage -11,459 degrés | A | 2026-12-11 |
+
+**Ce que ça montre.** L'application et le simulateur reçoivent chacun tous les déplacements : la
+manette virtuelle de D1 est possible. La tête tourne aussi pendant le tracé ; c'est noté dans D1,
+à traiter en S3. Les déplacements sont envoyés par le programme, pas par une main : la vitesse et
+l'accélération d'un vrai geste ne sont pas testées ici.
+
 ## Déplacements et reconnaissance (S3 à S6)
 
 | Mesure | Valeur | Machine | Méthode | Date |
