@@ -26,6 +26,17 @@ figée pendant le geste, et l'application tourne sans casque comme le cadre l'ex
 jalon S2 que l'application peut lire les déplacements bruts de la souris pendant que NKXR les lit
 aussi. Si ce n'est pas possible, on revient à une variante de A ou à une lecture des flèches. Rien
 dans les données ne dépend de ce choix : une trace est un tableau de positions horodatées.
+**Vérifié le 11 décembre (A), le choix B tient.** Le mode `salle souris` s'abonne aux déplacements
+bruts de la souris (`NkMouseRawEvent`) comme le fera la manette virtuelle, s'envoie 40 déplacements
+connus et compare : l'application reçoit exactement ce qui est envoyé, et la tête du simulateur
+tourne exactement de ce que prévoit sa sensibilité (chiffres dans `MESURES.md`). Le système
+d'événements du moteur garde une liste de lecteurs par type d'événement : les deux lecteurs
+reçoivent chaque déplacement. **Ce que l'essai a montré en plus** : la tête tourne aussi pendant le
+tracé, et le simulateur n'offre aucun réglage pour l'arrêter en cours de session (`poseFixed` ne se
+choisit qu'à la création). « La tête reste figée pendant le geste » n'est donc pas acquis. Comme
+l'application reçoit les mêmes déplacements que le simulateur, elle peut annuler cette rotation
+pendant le tracé (pour le lacet, en faisant tourner le corps en sens inverse autour de la tête) ;
+la façon de le faire, tangage compris, sera décidée en S3 avec l'enregistreur de gestes.
 
 ### D2. Quel déplacement de référence pour l'étude ? (proposée le 6 décembre par A, validée par B le 10 décembre)
 
@@ -82,3 +93,73 @@ le garde-fou. Le test, lui, peut rester en bibliothèque standard.
 fichiers, qui restent petits et se comparent dans un `diff`. Le texte permet au validateur de dire
 « ligne 12 : temps non croissant » et à n'importe quel membre d'ouvrir une trace. Le dépôt n'a pas de
 fichier lourd (les photos et la vidéo vont dans la release).
+
+## S2 (7 - 13 décembre 2026)
+
+### D5. Tourner aux flèches : en continu, ou par pas de 30 degrés ? (prise le 11 décembre, A)
+
+**Problème.** Le déplacement aux touches (mode C de l'étude, D2) doit aussi faire tourner, pour aller
+d'un repère à l'autre. Le cadre demande d'argumenter le confort autant que la vitesse.
+
+**Options.**
+- **A. Rotation continue** tant que la flèche gauche ou droite est tenue, à vitesse constante.
+- **B. Rotation par pas** : un appui fait tourner d'un coup de 30 degrés, autour de la tête.
+
+**Choix : B.**
+
+**Raison.** Le cours le dit : la gêne vient d'un mouvement que les yeux voient et que l'oreille
+interne ne sent pas. Une rotation continue de toute la vue en est le cas le plus fort ; un pas
+instantané ne montre aucun mouvement. Le pas fait le même angle que les gestes `tourner_gauche` et
+`tourner_droite` (`docs/gestes.md`) : l'étude compare la façon de commander (une touche ou un geste),
+pas deux angles différents. Le pas tourne autour de la tête : la tête reste au même point de la
+pièce, seule la vue tourne (sinon un pas de 30 degrés ferait aussi glisser la personne de côté).
+L'avance reste continue, comme D2 l'a choisi, à 1,4 m/s, la marche courante d'un adulte. Les touches
+ZQSD du simulateur, qui imitent la marche réelle dans la zone de jeu, sont coupées dans le programme
+(`moveSpeed = 0`) : le seul déplacement est celui qu'on étudie, et il ne fait jamais sortir de la
+pièce (la tête s'arrête à 20 cm des murs).
+**Limite.** Sans casque, on ne mesure pas l'inconfort en réalité virtuelle (voir D2) : ce choix suit
+le principe du cours, pas une mesure de l'équipe. La vitesse et le pas sont des valeurs de départ,
+réglées à l'essai comme celles des gestes.
+
+### D6. Où se pose un objet relâché ? (prise le 11 décembre, A)
+
+**Problème.** Le cadre demande des objets qu'on saisit, pose et déplace pour réaménager la pièce.
+Sans règle, un objet relâché reste en l'air, entre dans un mur ou dans un autre meuble.
+
+**Options.**
+- **A. Une simulation physique** : l'objet tombe, bute contre les autres, glisse.
+- **B. Des règles simples, testées** : l'objet se pose sur le sol, ou sur le dessus d'un objet si son
+  empreinte y tient entièrement ; deux objets ne se traversent jamais ; relâché à une place
+  interdite, il revient à la dernière place permise qu'il a traversée ; ce qui est posé sur un objet
+  le suit quand on le déplace.
+
+**Choix : B.**
+
+**Raison.** Le kit du moteur n'a pas de module de physique, et en écrire un pour cinq meubles serait
+du code hors du sujet. Les règles B donnent toujours une pièce possible (le programme vérifie la
+disposition au chargement), se testent sans le kit (`tests/cpp/test_objets.cpp`) et se disent en
+une phrase à la personne servie. Pendant qu'on le tient, l'objet devient rouge là où il ne peut pas
+être posé : on le voit avant de lâcher.
+**Limite.** Une chaise ne se glisse pas sous une table (leurs boîtes se traverseraient), et un objet
+posé à cheval sur deux autres n'est porté par aucun. Si l'essai de la personne servie montre que ça
+gêne, on comparera les formes des modèles au lieu de leurs boîtes.
+
+### D7. Les modèles des objets : téléchargés, ou fabriqués d'après nos mesures ? (prise le 11 décembre, A)
+
+**Problème.** Le cadre exige des objets chargés depuis des fichiers, dans une scène juste à 2 cm près.
+
+**Options.**
+- **A. Des modèles 3D téléchargés**, remis à l'échelle de nos meubles.
+- **B. Des modèles `.obj` fabriqués par un outil de l'équipe** (`outils/modeler_objets.py`) à partir
+  des dimensions hors tout mesurées : plateau et pieds, assise et dossier, dalle et pied d'écran.
+
+**Choix : B.**
+
+**Raison.** Un modèle téléchargé n'a pas les proportions de nos meubles : il faudrait le déformer pour
+qu'il tienne dans nos cotes, et sa licence serait à vérifier et à citer. Avec B, chaque modèle tient
+exactement dans sa boîte mesurée (test Python), le programme le vérifie encore au chargement (au-delà
+de 2 cm d'écart, il refuse de démarrer), et une nouvelle mesure se reporte en relançant l'outil. Le
+fichier passe par le chargeur OBJ du moteur (`LoadOBJ`), comme le ferait un modèle téléchargé.
+**Limite.** Les modèles sont faits de pavés : la pièce est juste en dimensions, pas en détails. Les
+proportions internes (épaisseur d'un plateau, hauteur d'une assise) sont des choix écrits dans
+l'outil, pas des mesures.
