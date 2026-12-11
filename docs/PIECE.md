@@ -74,9 +74,25 @@ scène** le montre. La vérification se fait en deux temps :
 
 ## Les cinq objets (S2)
 
-Cinq meubles ou objets chargés depuis des fichiers (S2) : nom, dimensions réelles mesurées, fichier
-de modèle, origine du fichier (voir `CREDITS.md` si le modèle n'est pas fait par l'équipe).
+Cinq meubles ou objets de la pièce, chargés depuis des fichiers, qu'on saisit, pose et déplace.
+Pour chacun, on mesure au mètre ruban ses **dimensions hors tout** : longueur (le plus grand côté au
+sol), largeur (l'autre côté au sol), hauteur. Elles vont dans `donnees/piece/objets.csv` ; l'outil
+`outils/modeler_objets.py` en fabrique le modèle `.obj` (décision D7), et le programme de la salle
+refuse un modèle qui s'écarte de plus de 2 cm de ces mesures. Les modèles sont faits par l'équipe :
+rien à citer dans `CREDITS.md`.
 
-| N° | Objet | Dimensions mesurées (m) | Fichier | Origine |
-|----|-------|-------------------------|---------|---------|
-| | | | | |
+| N° | Objet (nom dans les fichiers) | Forme du modèle | Longueur x largeur x hauteur (m) | Mesuré par | Date |
+|----|-------------------------------|-----------------|----------------------------------|------------|------|
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+| 4 | | | | | |
+| 5 | | | | | |
+
+Formes de modèle possibles : `table` (plateau et quatre pieds), `chaise` (assise, dossier à
+l'arrière, quatre pieds), `armoire` et `boite` (un pavé), `ecran` (pied, support et dalle). Seules les
+dimensions hors tout sont des mesures ; les proportions internes sont des choix de modèle, écrits dans
+l'outil.
+
+La disposition de départ (`donnees/piece/arrangement.csv`) dit où chaque objet est posé au lancement :
+c'est une proposition de l'équipe, que la personne servie réaménage, pas un relevé de la pièce.

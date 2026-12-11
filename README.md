@@ -9,12 +9,12 @@ question mesurée : un réseau reconnaît-il les gestes d'une personne qu'il n'a
 
 Un geste mal reconnu **ne déplace rien**, plutôt qu'un déplacement faux.
 
-## Où en est le projet (jalon 1 sur 6)
+## Où en est le projet (jalon 2 sur 6)
 
 | Jalon | Objectif du cadre | Notre part du sujet | État |
 |-------|-------------------|---------------------|------|
-| S1 (30 nov. - 6 déc.) | `docs/PIECE.md` ; pièce vide aux cotes ; tête et deux yeux ; temps d'image par membre | prétraitement des traces Python et C++ identique et testé, protocole | prétraitement fait et testé ; **pièce, deux yeux et temps d'image : pas encore faits** |
-| S2 (7 - 13 déc.) | cinq objets chargés, saisis, posés ; déplacement ; protocole de l'étude | déplacement classique, manette virtuelle vérifiée | à faire |
+| S1 (30 nov. - 6 déc.) | `docs/PIECE.md` ; pièce vide aux cotes ; tête et deux yeux ; temps d'image par membre | prétraitement des traces Python et C++ identique et testé, protocole | prétraitement fait et testé ; pièce, deux yeux et temps d'image livrés en retard, avec S2 (le temps d'image de B reste à mesurer) |
+| S2 (7 - 13 déc.) | cinq objets chargés, saisis, posés ; déplacement ; protocole de l'étude | déplacement classique, manette virtuelle vérifiée | programme `salle` (objets, saisie, pose, déplacement), protocole (`docs/protocole-etude.md`), vérification de la souris brute (D1) |
 | S3 (14 - 20 déc.) | panneau lisible, son placé | enregistreur de gestes, essai à blanc | à faire |
 | S4 (21 - 27 déc.) | coût de la stéréo, une optimisation mesurée | collecte, entraînement, passage avant C++ | à faire |
 | S5 (28 déc. - 3 janv.) | la pièce se garde et se recharge ; passation de l'étude | rejet, délai mesuré, passation | à faire |
@@ -35,14 +35,31 @@ compilateur C++17 (`clang++`, `g++`) ou `python -m pip install ziglang`.
 python outils/lancer_les_tests.py --exiger-cpp
 ```
 
-Le script lance les tests Python, compile le test C++ et lance les deux. Le test C++ vérifie que le
-prétraitement C++ donne le même vecteur que Python, à `1e-9` près (voir `docs/architecture.md`).
+Le script lance les tests Python, puis compile et lance les tests C++ : le prétraitement (le même
+vecteur que Python, à `1e-9` près, voir `docs/architecture.md`), les cotes, le déplacement et les
+objets (saisie, pose, supports). Aucun de ces tests n'a besoin du kit du moteur.
 Sans `--exiger-cpp`, l'absence de compilateur est signalée « NON TESTÉ » (ni succès, ni échec).
 
 ### L'application dans le simulateur
 
-Pas encore livrée (objectif S1 en cours, voir `src/piece/README.md`). Les commandes de construction
-et de lancement seront écrites ici avec le premier programme.
+Le programme `salle` (Windows, DirectX 11, simulateur NKXR sans casque) se construit contre le kit
+par `outils/construire.sh` (Git Bash) :
+
+```
+KIT=<dossier du kit R3D> NKXR=<Kernel/Runtime/NKXR/src du moteur> EXT=<en-têtes openxr/ et vulkan/> \
+SORTIE=<dossier hors du dépôt>/salle.exe bash outils/construire.sh
+```
+
+Puis, depuis le dossier qui contient `Resources/` (les nuanceurs du kit) :
+
+```
+salle jouer --depot <racine du dépôt>
+```
+
+Souris : regarder. Flèches : avancer, reculer, tourner de 30 degrés. Clic droit tenu : saisir l'objet
+visé, le déplacer ; J et L : le faire pivoter ; relâcher : le poser. Échap : quitter.
+Les autres modes (capture, relevé du temps d'image, scénario du jalon, vérification de la souris
+brute) et les vérifications faites sont dans [`src/piece/README.md`](src/piece/README.md).
 
 ### Le kit du moteur (version)
 
@@ -66,14 +83,15 @@ DECISIONS.md     une décision par semaine au moins : problème, deux options, c
 MESURES.md       chaque chiffre avec sa machine, sa méthode, sa date
 CREDITS.md       ce qui ne vient pas de l'équipe
 docs/            PIECE.md (plan coté), ESSAI.md, ETUDE.md, architecture, gestes, format, jalons, règles
-src/piece/       la pièce, la tête et les deux yeux (S1)
-src/interaction/ objets et déplacements (S2, S3, S5)
+src/piece/       le programme salle : la pièce, la tête et les deux yeux, les modes (S1, S2)
+src/interaction/ déplacement, objets saisis et posés (S2) ; plus tard la sauvegarde (S5)
 src/interface/   panneau et son placés (S3)
 src/geste/       prétraitement C++ des traces (et, plus tard, le réseau)
 ml/              Python : constantes, prétraitement, (plus tard) entraînement et évaluation
 tests/           tests Python et C++, fichiers de test synthétiques (étiquetés comme tels)
-outils/          lanceur de tests, (plus tard) validateur de données
-donnees/         enregistrements réels de gestes, pseudonymisés
+outils/          lanceur de tests, construction de salle, modèles des objets, mesure du relief
+donnees/piece/   cotes, catalogue des objets mesurés, disposition, modèles .obj
+donnees/         (plus tard) enregistrements réels de gestes, pseudonymisés
 journal/         un journal de bord par membre, une entrée par semaine
 ```
 
