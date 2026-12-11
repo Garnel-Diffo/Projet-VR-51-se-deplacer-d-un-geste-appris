@@ -2,25 +2,74 @@
 
 Responsable : A (voir `EQUIPE.md`).
 
-Ce dossier contiendra l'application de l'objectif S1 du cadre : **la pièce vide aux cotes de
-`docs/PIECE.md`, la tête et les deux yeux dans le simulateur NKXR, et la mesure du temps d'image**.
+Le programme `salle` met dans le simulateur NKXR la salle aux cotes mesurées, ses objets, la tête et
+les deux yeux, avec le déplacement et la saisie des objets (`src/interaction/`). Il ne contient
+aucune dimension de la pièce : tout est lu dans `donnees/piece/`.
 
-## Ce qui est exigé
+| Fichier | Rôle |
+|---------|------|
+| `cotes.hpp`, `cotes.cpp` | lit et vérifie `donnees/piece/cotes.csv` (refuse une cote absente, nulle ou en double), bâtit le plan de la salle (sol, plafond, quatre murs). Sans le moteur, testé par `tests/cpp/test_cotes.cpp`. |
+| `salle.cpp` | le programme : session NKXR, rendu DirectX 11 des deux yeux, chargement des modèles, les modes ci-dessous. |
 
-- La scène reproduit les cotes à 2 cm près ; un mètre virtuel posé dans la scène le montre.
-- Tête et deux yeux : écart interpupillaire réglable (`NK_XR_SIM_IPD` côté simulateur, réglage dans
-  l'application), projection propre à chaque œil.
-- Temps d'image mesuré, par chaque membre sur sa machine ; prédiction de pose active puis inactive,
-  comparées. Les chiffres vont dans `MESURES.md`.
+## Ce que fait le programme
 
-## État
+- **Il refuse de démarrer sur des données fausses** : cote manquante, objet sans modèle, disposition
+  impossible (un objet dans un mur, en l'air ou dans un autre), modèle qui s'écarte de plus de 2 cm
+  des dimensions mesurées de son objet. Le message dit quel fichier corriger, et la ligne ou l'objet
+  en cause.
+- **La tête et les deux yeux** viennent du simulateur à chaque image : chaque œil a sa position, son
+  orientation et son champ, et il est dessiné dans sa propre cible avec sa propre caméra. L'écart
+  interpupillaire se règle (`--ipd`, 0,063 m par défaut). Avec une fenêtre, les deux images sont
+  côte à côte.
+- **Le mètre virtuel** : un ruban gradué tous les 10 cm au pied du mur du fond (rouge à chaque mètre)
+  et un mètre debout de 1 m contre ce mur. Il sert à vérifier les cotes à l'œil sur une capture.
+- **Le déplacement** (décision D5) et **la saisie des objets** (décision D6), décrits dans
+  `src/interaction/README.md`.
 
-**Rien n'est livré ici au jalon S1.** Les cotes de la pièce ne sont pas encore dans
-`docs/PIECE.md`, et l'application n'est pas écrite : aucune dimension n'est fixée dans le code
-tant que la mesure au mètre ruban n'est pas faite. Le programme lira les cotes dans un fichier de
-données, pas dans des constantes.
+## Les modes
+
+Lancer depuis le dossier qui contient `Resources/` (les nuanceurs du kit), en donnant le dépôt par
+`--depot`.
+
+| Mode | Ce qu'il fait |
+|------|---------------|
+| `salle jouer` | la fenêtre du simulateur. Souris : regarder. Flèche haut et bas : avancer, reculer (1,4 m/s). Flèche gauche et droite : tourner de 30 degrés par appui. Clic droit tenu : saisir l'objet visé et le déplacer ; J et L : le faire pivoter ; relâcher : le poser. Échap : quitter. Le temps d'une trame s'affiche toutes les 120 images. `--trames N --capture image.png` : s'arrête seul et enregistre la dernière image. |
+| `salle souris` | la vérification de la décision D1 (la manette virtuelle lira la souris brute pendant que le simulateur la lit) : le programme s'envoie 40 déplacements de souris connus, seulement si sa fenêtre est au premier plan, et compare ce qui est envoyé, ce que l'application reçoit et ce que la tête tourne. Ne pas toucher la souris pendant les quelques secondes de l'essai. |
+| `salle capturer image.png` | une image sans fenêtre, œil gauche et œil droit côte à côte. `--depuis X,Z,LACET` place la tête dans la pièce, `--tangage` incline le regard (-20 degrés par défaut). Le journal (sortie d'erreur) donne la caméra de chaque œil, que lit `outils/mesurer_relief.py`. |
+| `salle releve fichier.txt` | le temps d'image, sans fenêtre : temps GPU (requêtes de minutage DirectX 11) et temps CPU de chaque trame, à une cadence imposée (`--cadence`, 4 images par seconde par défaut), médiane et 95e centile sur la sortie d'erreur. |
+| `salle scenario journal.txt` | le déroulé du jalon S2 sans personne : chaque objet est saisi, déplacé et posé par les mêmes fonctions que le jeu (seule la main est pilotée par le programme), puis on avance, recule, tourne et on avance 20 s contre un mur. `--sortie` écrit la disposition finale, `--avant` et `--apres` les captures. |
+
+`--sans-objets` donne la salle vide (le programme du jalon S1).
 
 ## Construire
 
-Le kit du moteur n'est pas dans le dépôt (voir `README.md`). Les instructions de construction de
-l'application seront ajoutées dans ce fichier avec le premier programme.
+Le kit du moteur n'est pas dans le dépôt (voir `README.md`). Depuis la racine du dépôt, dans Git Bash :
+
+```
+KIT=<dossier du kit R3D> NKXR=<Kernel/Runtime/NKXR/src du moteur> EXT=<en-têtes openxr/ et vulkan/> \
+SORTIE=<dossier hors du dépôt>/salle.exe bash outils/construire.sh
+```
+
+Le script et ses variables sont décrits dans son en-tête (`outils/construire.sh`). Compter de 6 à
+17 minutes sur la machine A.
+
+## Vérifications faites
+
+Les chiffres, leur méthode et leur date sont dans `MESURES.md`.
+
+- **Le relief** : `outils/mesurer_relief.py` recalcule, à partir de la caméra de chaque œil, où le
+  haut du mètre debout doit tomber dans chaque image, et le mesure. Cette mesure a trouvé un défaut
+  de notre première version, corrigé le 11 décembre : les deux yeux étaient dessinés dans un même
+  tampon de commandes, rejoué après coup par DirectX 11, si bien que l'œil gauche prenait la caméra
+  et les matrices de l'œil droit (plus de relief, et un objet parfois dessiné avec la matrice d'un
+  autre). Chaque œil a maintenant son tampon, soumis avant l'œil suivant (`RendLesYeux`).
+- **Le scénario** : les cinq objets saisis, déplacés et posés, le déplacement borné par les murs.
+- **La souris brute** (D1) : mode `souris`.
+
+## Limites
+
+- Sur la machine A (carte graphique intégrée), une image prend de l'ordre de la centaine de
+  millisecondes : très loin des 72 images par seconde du simulateur. Le confort ne peut pas être jugé
+  sur cette machine ; le coût de la stéréo et une optimisation mesurée sont l'objectif S4.
+- La prédiction de pose active puis inactive (objectif S1) n'est pas encore comparée.
+- Le programme n'a tourné qu'avec le simulateur, jamais avec un casque.
