@@ -16,7 +16,7 @@ dans son module, questions sur ses propres commits). Les deux membres lisent le 
 | Pièce | `src/piece/` | A | salle aux cotes, mètre virtuel, tête et deux yeux (écart interpupillaire réglable), mesure du temps d'image | S1 |
 | Reconnaissance | `src/geste/`, `tests/cpp/` | A | prétraitement des traces, passage avant du réseau, rejet | S1, S4, S5 |
 | Déplacements | `src/interaction/deplacement/` | A | déplacement classique, manette virtuelle, enregistreur de gestes, déplacement par geste | S2, S3, S5 |
-| Objets | `src/interaction/objets/` | B | cinq objets chargés depuis des fichiers, saisis, posés, déplacés, sauvegarde et rechargement de la pièce | S2, S5 |
+| Objets | `src/interaction/objets/`, `outils/modeler_objets.py` | A (changement proposé le 11 décembre, voir plus bas) | cinq objets chargés depuis des fichiers, saisis, posés, déplacés, sauvegarde et rechargement de la pièce | S2, S5 |
 | Interface et son | `src/interface/` | B | panneau lisible dans l'espace, son placé | S3 |
 | Apprentissage | `ml/`, `outils/valider_donnees.py` | B | validateur de données, entraînement Python, évaluation par personne laissée de côté | S1, S4 |
 | Étude et collecte | `docs/protocole-enregistrement.md`, `docs/consentement.md`, `docs/plan-evaluation.md`, `docs/ETUDE.md`, `donnees/` | B | protocole écrit avant la première passation, consentements, suivi des personnes | S1, S2, S5 |
@@ -36,3 +36,11 @@ modifient qu'ensemble.
 
 Proposée par A le 6 décembre 2026, **à confirmer par B**. Une fois confirmée (ou ajustée), B le dit
 dans un commit qui modifie ce fichier : la répartition est « arrêtée en S1 » à ce moment-là, pas avant.
+B l'a confirmée le 9 décembre (commit `17daee1`).
+
+**Changement proposé par A le 11 décembre 2026 : le module Objets passe de B à A.** En S2, B a pris
+l'objectif de l'étude (le protocole, `docs/protocole-etude.md`) et A a écrit les objets en même temps
+que le déplacement : la saisie et la pose partagent avec lui la visée, le repère et la pièce
+(`src/interaction/geometrie.hpp`). Celui qui a écrit un module le défend à la soutenance : il est donc
+plus juste que les objets soient à A. B garde l'interface et le son (S3), l'apprentissage et l'étude.
+**À confirmer par B**, dans un commit qui modifie ce fichier (ou à refuser, en disant pourquoi).
