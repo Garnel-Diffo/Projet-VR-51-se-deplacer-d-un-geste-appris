@@ -242,6 +242,44 @@ int main() {
                 "une boîte à la hauteur du dossier d'une chaise est refusée : elle flotte");
     }
 
+    // Les formes de la salle relevée : un bureau porte son ordinateur, un fauteuil ne porte rien.
+    {
+        std::vector<FicheObjet> formes;
+        Verifie(vr51::ParserCatalogue(Entete() + "b,bureau,0.65,0.65,0.76,#000000,a.obj\n"
+                                                 "o,ordinateur,0.48,0.30,0.47,#000000,b.obj\n"
+                                                 "f,fauteuil,0.56,0.56,0.95,#000000,c.obj\n",
+                                      formes, erreur) && formes.size() == 3,
+                "les formes bureau, ordinateur et fauteuil sont lues");
+        Verifie(vr51::PeutPorter(formes[0]) && !vr51::PeutPorter(formes[1]) && !vr51::PeutPorter(formes[2]),
+                "un bureau porte, un ordinateur et un fauteuil ne portent rien");
+        const std::vector<Objet> poste = {{formes[0], {2.0, 0.0, -2.0, 0.0}}, {formes[1], {2.0, 0.76, -1.9, 0.0}}};
+        Verifie(vr51::VerifierArrangement(poste, cotes, erreur), "un ordinateur posé sur son bureau est une disposition possible");
+    }
+
+    // La salle relevée d'après des photos (estimations) : le programme doit pouvoir la charger.
+    {
+        vr51::Cotes salle;
+        std::vector<FicheObjet> catalogue;
+        std::vector<Pose> poses;
+        std::vector<vr51::ElementMural> murs;
+        std::string texte;
+        Verifie(vr51::LireCotes("donnees/releve_photos/cotes.csv", salle, erreur), "releve photo : les cotes se lisent");
+        Verifie(vr51::LireTexte("donnees/releve_photos/murs.csv", texte, erreur) &&
+                    vr51::ParserMurs(texte, salle, murs, erreur) && !murs.empty(),
+                "releve photo : la porte, les fenêtres et le tableau tiennent sur les murs");
+        Verifie(vr51::LireTexte("donnees/releve_photos/objets.csv", texte, erreur) &&
+                    vr51::ParserCatalogue(texte, catalogue, erreur) && catalogue.size() >= 5,
+                "releve photo : au moins cinq objets au catalogue");
+        Verifie(vr51::LireTexte("donnees/releve_photos/arrangement.csv", texte, erreur) &&
+                    vr51::ParserArrangement(texte, catalogue, poses, erreur),
+                "releve photo : chaque objet a sa place");
+        std::vector<Objet> relevee;
+        for (size_t i = 0; i < catalogue.size() && i < poses.size(); ++i) relevee.push_back({catalogue[i], poses[i]});
+        const bool possible = vr51::VerifierArrangement(relevee, salle, erreur);
+        if (!possible) std::printf("   %s\n", erreur.c_str());
+        Verifie(possible, "releve photo : disposition possible (rien dans un mur, en l'air ou dans un autre)");
+    }
+
     // La maquette du dépôt (valeurs estimées) : le programme doit pouvoir la charger telle quelle.
     {
         vr51::Cotes salle;

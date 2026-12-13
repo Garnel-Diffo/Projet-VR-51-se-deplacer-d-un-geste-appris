@@ -1,0 +1,12 @@
+nom,valeur_m
+# ESTIMATION d'apres des photos de la salle : PAS un releve au metre ruban.
+# Voir donnees/releve_photos/README.md (origine de chaque valeur et incertitude).
+# longueur : au moins 6,4 m d'apres les photos ; 10 m suppose que la seconde rangee est au-dela
+# du point de vue le plus eloigne (incertitude 1,5 m : LA cote a verifier en premier).
+longueur,10.00
+# largeur : 2,35 m + 4 bureaux de 0,65 m + 2,35 m (incertitude 0,5 m).
+largeur,7.30
+# hauteur sous plafond : ajustement des photos (incertitude 0,08 m).
+hauteur,3.03
+# carreaux de 30 cm (en realite poses en quinconce ; le programme les dessine alignes).
+carreau,0.30
