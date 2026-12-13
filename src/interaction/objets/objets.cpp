@@ -3,11 +3,11 @@
 // Comme cotes.cpp, ce module utilise la bibliothèque standard pour rester testable sans le kit du
 // moteur (décision D3 : à reprendre avec les types du moteur avant la livraison).
 #include "interaction/objets/objets.hpp"
+#include "piece/fichier.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
-#include <fstream>
 #include <sstream>
 
 namespace vr51 {
@@ -109,21 +109,17 @@ Pose Composer(const Pose &base, const Pose &relative) {
 
 // `j` est-il posé directement sur `k` ?
 bool PoseSur(const Objet &j, const Objet &k) {
-    return std::fabs(j.pose.y - (k.pose.y + k.fiche.hauteur)) <= kContact &&
+    return PeutPorter(k.fiche) && std::fabs(j.pose.y - (k.pose.y + k.fiche.hauteur)) <= kContact &&
            EmpreinteContenue(j.fiche, j.pose, k);
 }
 
 }  // namespace
 
 bool LireTexte(const std::string &chemin, std::string &texte, std::string &erreur) {
-    std::ifstream f(chemin, std::ios::binary);
-    if (!f) {
+    if (!LireTout(chemin, texte)) {
         erreur = "fichier introuvable : " + chemin;
         return false;
     }
-    std::ostringstream tout;
-    tout << f.rdbuf();
-    texte = tout.str();
     return true;
 }
 
@@ -289,12 +285,16 @@ void RamenerDansLaPiece(const FicheObjet &fiche, Pose &pose, const Cotes &cotes)
                                         : std::max(-cotes.longueur + ez, std::min(-ez, pose.z));
 }
 
+bool PeutPorter(const FicheObjet &fiche) {
+    return fiche.forme == "table" || fiche.forme == "armoire" || fiche.forme == "boite";
+}
+
 double HauteurDAppui(const std::vector<Objet> &objets, int indice, const Pose &pose,
                      const std::vector<int> &exclus, int &support) {
     double haut = 0.0;
     support = -1;
     for (int j = 0; j < int(objets.size()); ++j) {
-        if (j == indice || Contient(exclus, j)) continue;
+        if (j == indice || Contient(exclus, j) || !PeutPorter(objets[size_t(j)].fiche)) continue;
         const double dessus = objets[size_t(j)].pose.y + objets[size_t(j)].fiche.hauteur;
         if (dessus > haut && EmpreinteContenue(objets[size_t(indice)].fiche, pose, objets[size_t(j)])) {
             haut = dessus;

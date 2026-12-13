@@ -18,7 +18,8 @@
 //
 // Les règles de la pose (décision D6 de DECISIONS.md) :
 //   - un objet se pose sur le sol, ou sur le dessus d'un autre objet si son empreinte y tient
-//     entièrement (le plus haut des dessus possibles) ;
+//     entièrement (le plus haut des dessus possibles) ; seuls les tables, les armoires et les boîtes
+//     ont un dessus (le haut d'une chaise est celui de son dossier, celui d'un écran une tranche) ;
 //   - deux objets ne s'interpénètrent jamais, et un objet reste dans la pièce ;
 //   - relâché à une place interdite, l'objet revient à la dernière place permise qu'il a traversée ;
 //   - ce qui est posé sur un objet le suit quand on le déplace.
@@ -83,8 +84,12 @@ bool DansLaPiece(const FicheObjet &fiche, const Pose &pose, const Cotes &cotes);
 // Décale (x, z) au plus près pour que l'empreinte tienne entre les murs.
 void RamenerDansLaPiece(const FicheObjet &fiche, Pose &pose, const Cotes &cotes);
 
+// Cette forme a-t-elle un dessus plat où poser quelque chose ? (table, armoire, boite)
+bool PeutPorter(const FicheObjet &fiche);
+
 // La hauteur où l'objet `indice` se pose s'il est en (pose.x, pose.z) au lacet pose.lacetDeg : le
-// dessus le plus haut des objets (hors `exclus`) dont l'empreinte contient entièrement la sienne, ou 0.
+// dessus le plus haut des objets porteurs (hors `exclus`) dont l'empreinte contient entièrement la
+// sienne, ou 0.
 // `support` reçoit l'objet porteur, -1 pour le sol.
 double HauteurDAppui(const std::vector<Objet> &objets, int indice, const Pose &pose,
                      const std::vector<int> &exclus, int &support);
