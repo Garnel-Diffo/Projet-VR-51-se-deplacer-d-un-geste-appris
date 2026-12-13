@@ -140,6 +140,10 @@ du code hors du sujet. Les règles B donnent toujours une pièce possible (le pr
 disposition au chargement), se testent sans le kit (`tests/cpp/test_objets.cpp`) et se disent en
 une phrase à la personne servie. Pendant qu'on le tient, l'objet devient rouge là où il ne peut pas
 être posé : on le voit avant de lâcher.
+**Précision du 13 décembre.** Seuls les tables, les armoires et les boîtes ont un dessus où poser. Le
+scénario sur la maquette posait une unité centrale « sur » une chaise, c'est-à-dire en l'air à la
+hauteur du haut du dossier : le haut de la boîte d'une chaise ou d'un écran n'est pas un dessus.
+
 **Limite.** Une chaise ne se glisse pas sous une table (leurs boîtes se traverseraient), et un objet
 posé à cheval sur deux autres n'est porté par aucun. Si l'essai de la personne servie montre que ça
 gêne, on comparera les formes des modèles au lieu de leurs boîtes.
@@ -163,3 +167,23 @@ fichier passe par le chargeur OBJ du moteur (`LoadOBJ`), comme le ferait un mod�
 **Limite.** Les modèles sont faits de pavés : la pièce est juste en dimensions, pas en détails. Les
 proportions internes (épaisseur d'un plateau, hauteur d'une assise) sont des choix écrits dans
 l'outil, pas des mesures.
+
+### D8. Que montrer tant que la salle n'est pas mesurée ? (prise le 13 décembre, A)
+
+**Problème.** À la fin du jalon S2, la salle n'est pas relevée au mètre ruban. Le programme refuse de
+démarrer sans hauteur sous plafond ni objets : les cinq objets saisis et posés et le déplacement ne
+peuvent pas être montrés.
+
+**Options.**
+- **A. Écrire des valeurs estimées dans `donnees/piece/`**, avec un commentaire qui le dit.
+- **B. Un dossier à part, `donnees/maquette/`**, choisi par `salle --piece donnees/maquette`.
+
+**Choix : B.**
+
+**Raison.** `donnees/piece/` et `docs/PIECE.md` sont la référence de la pièce réelle : y mettre des
+valeurs estimées, même commentées, finirait par les faire prendre pour des mesures, et l'écart à
+2 cm près du cadre serait calculé contre elles. Avec B, le programme et les tests tournent sur une
+salle vraisemblable, qui se dit maquette dans chaque fichier et à l'écran (le nom du dossier est dans
+le titre de la fenêtre), et la pièce mesurée la remplacera sans toucher au code.
+**Limite.** La maquette ne remplit pas l'exigence du cadre : une pièce réelle mesurée par l'équipe,
+et une scène fidèle à 2 cm près. Les mesures restent à faire.

@@ -44,6 +44,14 @@ Cotes en mètres, au centimètre près ou mieux. « Photo » renvoie au nom du f
 Pour une pièce qui n'est pas un rectangle (poteau, recoin, mur oblique), ajouter une cote par
 particularité et un croquis coté.
 
+## En attendant les mesures : la maquette
+
+Au 13 décembre 2026, seules les deux premières cotes sont données, et pas encore vérifiées au ruban.
+Le reste de la table est vide : **la pièce n'est pas mesurée**. Pour développer et montrer le
+programme, une salle aux valeurs estimées est à part, dans `donnees/maquette/` (son plan et l'origine
+de chaque valeur sont dans son `README.md`, décision D8). Aucune de ses valeurs n'entre dans la table
+ci-dessus : une cote n'y est écrite qu'une fois mesurée.
+
 ## Croquis
 
 _Croquis vu de dessus avec les cotes numérotées comme ci-dessus._ (image dans la release)

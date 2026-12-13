@@ -14,11 +14,15 @@ Un geste mal reconnu **ne déplace rien**, plutôt qu'un déplacement faux.
 | Jalon | Objectif du cadre | Notre part du sujet | État |
 |-------|-------------------|---------------------|------|
 | S1 (30 nov. - 6 déc.) | `docs/PIECE.md` ; pièce vide aux cotes ; tête et deux yeux ; temps d'image par membre | prétraitement des traces Python et C++ identique et testé, protocole | prétraitement fait et testé ; pièce, deux yeux et temps d'image livrés en retard, avec S2 (le temps d'image de B reste à mesurer) |
-| S2 (7 - 13 déc.) | cinq objets chargés, saisis, posés ; déplacement ; protocole de l'étude | déplacement classique, manette virtuelle vérifiée | programme `salle` (objets, saisie, pose, déplacement), protocole (`docs/protocole-etude.md`), vérification de la souris brute (D1) |
+| S2 (7 - 13 déc.) | cinq objets chargés, saisis, posés ; déplacement ; protocole de l'étude | déplacement classique, manette virtuelle vérifiée | programme `salle` (objets, saisie, pose, déplacement) sur la maquette estimée, protocole (`docs/protocole-etude.md`), vérification de la souris brute (D1) ; mesures de la salle à faire |
 | S3 (14 - 20 déc.) | panneau lisible, son placé | enregistreur de gestes, essai à blanc | à faire |
 | S4 (21 - 27 déc.) | coût de la stéréo, une optimisation mesurée | collecte, entraînement, passage avant C++ | à faire |
 | S5 (28 déc. - 3 janv.) | la pièce se garde et se recharge ; passation de l'étude | rejet, délai mesuré, passation | à faire |
 | S6 (4 - 10 janv.) | paquet, essai de la personne servie, vidéo, rapport, `v1.0` | étude finale | à faire |
+
+**La salle n'est pas encore mesurée.** Le programme se montre sur une **maquette aux valeurs
+estimées** ([`donnees/maquette/`](donnees/maquette/README.md)), qui n'est pas la salle réelle et ne
+compte pas comme des cotes (décision D8). Les mesures iront dans `donnees/piece/` et `docs/PIECE.md`.
 
 **Aucune donnée de personne n'a encore été enregistrée** et aucun chiffre de reconnaissance n'est
 annoncé. Les seuls chiffres du dépôt sont dans [`MESURES.md`](MESURES.md), avec leur machine, leur
@@ -53,8 +57,11 @@ SORTIE=<dossier hors du dépôt>/salle.exe bash outils/construire.sh
 Puis, depuis le dossier qui contient `Resources/` (les nuanceurs du kit) :
 
 ```
-salle jouer --depot <racine du dépôt>
+salle jouer --depot <racine du dépôt> --piece donnees/maquette
 ```
+
+`--piece donnees/maquette` : la salle aux valeurs estimées. Sans lui, le programme lit la pièce
+mesurée (`donnees/piece/`) et refuse de démarrer tant qu'une cote manque.
 
 Souris : regarder. Flèches : avancer, reculer, tourner de 30 degrés. Clic droit tenu : saisir l'objet
 visé, le déplacer ; J et L : le faire pivoter ; relâcher : le poser. Échap : quitter.
@@ -90,7 +97,8 @@ src/geste/       prétraitement C++ des traces (et, plus tard, le réseau)
 ml/              Python : constantes, prétraitement, (plus tard) entraînement et évaluation
 tests/           tests Python et C++, fichiers de test synthétiques (étiquetés comme tels)
 outils/          lanceur de tests, construction de salle, modèles des objets, mesure du relief
-donnees/piece/   cotes, catalogue des objets mesurés, disposition, modèles .obj
+donnees/piece/   la pièce mesurée : cotes, catalogue des objets, disposition, modèles .obj
+donnees/maquette/  la même chose aux valeurs estimées, en attendant les mesures
 donnees/         (plus tard) enregistrements réels de gestes, pseudonymisés
 journal/         un journal de bord par membre, une entrée par semaine
 ```

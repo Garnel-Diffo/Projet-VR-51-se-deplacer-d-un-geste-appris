@@ -3,9 +3,10 @@
 Étude propre à ANI-IA-5089 : deux modes de déplacement comparés sur une même tâche chronométrée,
 avec **au moins cinq personnes** testées. L'analyse finale fait **4 pages**.
 
-**État au jalon S1 : le protocole n'est pas encore écrit.** Il le sera au jalon S2 et **commité avant
-la première passation** : l'historique du dépôt doit montrer la date du protocole avant la date des
-premières données. Aucun résultat n'existe, aucun chiffre n'est annoncé ici.
+**État au jalon S2 : le protocole est écrit**, dans [`protocole-etude.md`](protocole-etude.md)
+(10 décembre 2026, commit `a47fa03`), **avant toute passation** : l'historique du dépôt montre sa date
+avant celle des premières données. Aucune passation n'a eu lieu, aucun résultat n'existe, aucun
+chiffre n'est annoncé ici.
 
 ## Plan de ce document
 
