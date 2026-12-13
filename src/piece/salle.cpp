@@ -1,15 +1,17 @@
 // salle.cpp - le programme de la pièce : la salle aux cotes, ses objets, la tête et les deux yeux dans
 // le simulateur NKXR, le déplacement et la saisie des objets.
 //
-// Tout ce qui décrit la pièce vient de fichiers, jamais du code (dossier --depot, par défaut le
-// dossier courant) :
-//   donnees/piece/cotes.csv        les cotes de la salle (docs/PIECE.md)
-//   donnees/piece/objets.csv       le catalogue des objets mesurés (src/interaction/objets)
-//   donnees/piece/arrangement.csv  où chaque objet est posé
-//   donnees/piece/modeles/*.obj    leurs modèles, chargés par le chargeur OBJ du moteur
+// Tout ce qui décrit la pièce vient de fichiers, jamais du code. Ils sont dans le dépôt (--depot, par
+// défaut le dossier courant), dans le dossier de la pièce (--piece, par défaut donnees/piece, les
+// cotes mesurées ; donnees/maquette contient des valeurs estimées, pour essayer sans les mesures) :
+//   cotes.csv        les cotes de la salle (docs/PIECE.md)
+//   murs.csv         facultatif : la porte, les fenêtres, le tableau
+//   objets.csv       le catalogue des objets (src/interaction/objets)
+//   arrangement.csv  où chaque objet est posé
+//   modeles/*.obj    leurs modèles, chargés par le chargeur OBJ du moteur
 //
 // Usage (lancer depuis le dossier qui contient Resources/, le dossier des nuanceurs du kit) :
-//   salle jouer [--depot D] [--ipd M] [--yeux M] [--fenetre L H] [--depuis X,Z,LACET]
+//   salle jouer [--depot D] [--piece DOSSIER] [--ipd M] [--yeux M] [--fenetre L H] [--depuis X,Z,LACET]
 //       la fenêtre du simulateur, les deux yeux côte à côte. Souris : regarder. Flèches haut et
 //       bas : avancer et reculer ; gauche et droite : tourner de 30 degrés. Clic droit tenu : saisir
 //       l'objet visé et le déplacer ; J et L : le faire pivoter ; relâcher : le poser. Échap : quitter.
@@ -64,6 +66,7 @@
 #include "interaction/deplacement/deplacement.hpp"
 #include "interaction/objets/objets.hpp"
 #include "piece/cotes.hpp"
+#include "piece/fichier.hpp"
 
 #include <d3d11.h>
 #include <windows.h>
@@ -91,8 +94,11 @@ namespace {
 const int kEchauffement = 8;           // trames rendues avant de relever (compilation des nuanceurs)
 const double kPivotDegParSeconde = 90.0;   // J et L font pivoter l'objet tenu à cette vitesse
 
+const char *const kPieceMesuree = "donnees/piece";   // les cotes prises au mètre ruban
+
 struct Reglages {
     std::string depot = ".";
+    std::string piece = kPieceMesuree;   // le dossier de la pièce, relatif au dépôt (--piece)
     bool sansObjets = false;
     float ipd = 0.063f;        // écart interpupillaire demandé, en mètres
     float yeux = 1.60f;        // hauteur des yeux, en mètres
@@ -133,27 +139,42 @@ std::string Chemin(const Reglages &g, const std::string &relatif) { return g.dep
 
 struct Piece {
     vr51::Cotes cotes;
+    std::vector<vr51::ElementMural> murs;   // porte, fenêtres, tableau (murs.csv, facultatif)
     std::vector<vr51::Objet> objets;
 };
 
 bool ChargeLaPiece(const Reglages &g, Piece &p) {
     std::string erreur;
-    if (!vr51::LireCotes(Chemin(g, "donnees/piece/cotes.csv"), p.cotes, erreur)) {
+    const std::string dossier = g.piece + "/";
+    std::fprintf(stderr, "[Salle] dossier de la piece : %s\n", g.piece.c_str());
+    if (!vr51::LireCotes(Chemin(g, dossier + "cotes.csv"), p.cotes, erreur)) {
         std::fprintf(stderr, "[Salle] cotes inutilisables : %s\n", erreur.c_str());
+        if (g.piece == kPieceMesuree) {
+            std::fprintf(stderr, "[Salle] sans les mesures, la maquette aux valeurs estimees : --piece donnees/maquette\n");
+        }
         return false;
     }
     std::fprintf(stderr, "[Salle] cotes : longueur %.3f, largeur %.3f, hauteur %.3f m\n", p.cotes.longueur,
                  p.cotes.largeur, p.cotes.hauteur);
+    std::string texteMurs;
+    p.murs.clear();
+    if (vr51::LireTout(Chemin(g, dossier + "murs.csv"), texteMurs)) {
+        if (!vr51::ParserMurs(texteMurs, p.cotes, p.murs, erreur)) {
+            std::fprintf(stderr, "[Salle] elements muraux inutilisables : %s\n", erreur.c_str());
+            return false;
+        }
+        std::fprintf(stderr, "[Salle] %zu elements sur les murs\n", p.murs.size());
+    }
     if (g.sansObjets) return true;
     std::string texte;
     std::vector<vr51::FicheObjet> fiches;
     std::vector<vr51::Pose> poses;
-    if (!vr51::LireTexte(Chemin(g, "donnees/piece/objets.csv"), texte, erreur) ||
+    if (!vr51::LireTexte(Chemin(g, dossier + "objets.csv"), texte, erreur) ||
         !vr51::ParserCatalogue(texte, fiches, erreur)) {
         std::fprintf(stderr, "[Salle] catalogue des objets inutilisable : %s\n", erreur.c_str());
         return false;
     }
-    if (!vr51::LireTexte(Chemin(g, "donnees/piece/arrangement.csv"), texte, erreur) ||
+    if (!vr51::LireTexte(Chemin(g, dossier + "arrangement.csv"), texte, erreur) ||
         !vr51::ParserArrangement(texte, fiches, poses, erreur)) {
         std::fprintf(stderr, "[Salle] disposition inutilisable : %s\n", erreur.c_str());
         return false;
@@ -341,7 +362,7 @@ void FermeLeRendu(Rendu &r) {
     if (r.device != nullptr) NkDeviceFactory::Destroy(r.device);
 }
 
-// Charge le modèle .obj de chaque objet par le moteur, et vérifie qu'il a les dimensions mesurées
+// Charge le modèle .obj de chaque objet par le moteur, et vérifie qu'il a les dimensions du catalogue
 // (à 2 cm près, la limite du cadre), posé sur sa base et centré.
 bool ChargeLesModeles(Rendu &r, const Reglages &g, const Piece &p) {
     NkMeshSystem *meshes = r.scene->GetMeshSystem();
@@ -362,7 +383,7 @@ bool ChargeLesModeles(Rendu &r, const Reglages &g, const Piece &p) {
         const double cz = double(b.max.z + b.min.z) / 2;
         const double pire = std::max({std::fabs(dl), std::fabs(dh), std::fabs(dw), std::fabs(base), std::fabs(cx), std::fabs(cz)});
         if (pire > 0.02) {
-            std::fprintf(stderr, "[Salle] %s : le modèle s'écarte de %.3f m des dimensions mesurées (limite 0,02)\n",
+            std::fprintf(stderr, "[Salle] %s : le modèle s'écarte de %.3f m des dimensions du catalogue (limite 0,02)\n",
                          o.fiche.nom.c_str(), pire);
             return false;
         }
@@ -377,7 +398,7 @@ bool ChargeLesModeles(Rendu &r, const Reglages &g, const Piece &p) {
             return false;
         }
         r.modeles.push_back(h);
-        std::fprintf(stderr, "[Salle] modèle chargé : %s (%zu triangles), écart aux mesures %.4f m\n", chemin.c_str(),
+        std::fprintf(stderr, "[Salle] modèle chargé : %s (%zu triangles), écart au catalogue %.4f m\n", chemin.c_str(),
                      size_t(donnees.indices.Size() / 3), pire);
     }
     return true;
@@ -465,14 +486,33 @@ void BoiteAlignee(NkRender3D *r3d, NkMeshSystem *meshes, double cx, double cy, d
           float(std::max(tx, std::max(ty, tz))), teinte);
 }
 
-void DessineLaSalle(NkRender3D *r3d, NkMeshSystem *meshes, const vr51::Cotes &c) {
+void DessineLaSalle(NkRender3D *r3d, NkMeshSystem *meshes, const vr51::Cotes &c,
+                    const std::vector<vr51::ElementMural> &elements) {
     const vr51::PlanSalle plan = vr51::PlanerLaSalle(c);
     const vr51::Boite *murs[6] = {&plan.sol, &plan.plafond, &plan.murAvant, &plan.murArriere, &plan.murGauche, &plan.murDroit};
-    const NkVec3f teintes[6] = {{0.55f, 0.50f, 0.45f}, {0.92f, 0.92f, 0.92f}, {0.62f, 0.72f, 0.86f},
-                                {0.86f, 0.80f, 0.62f}, {0.78f, 0.62f, 0.62f}, {0.62f, 0.78f, 0.66f}};
+    // Des teintes de salle ordinaire : sol foncé, plafond blanc, murs clairs, chacun à peine teinté
+    // pour qu'on sache vers lequel on regarde (sol, plafond, avant, arrière, gauche, droit).
+    const NkVec3f teintes[6] = {{0.36f, 0.31f, 0.27f}, {0.92f, 0.92f, 0.90f}, {0.66f, 0.72f, 0.80f},
+                                {0.84f, 0.78f, 0.64f}, {0.80f, 0.71f, 0.66f}, {0.68f, 0.76f, 0.68f}};
     for (int i = 0; i < 6; ++i) {
         const vr51::Boite &b = *murs[i];
         BoiteAlignee(r3d, meshes, b.cx, b.cy, b.cz, b.tx, b.ty, b.tz, teintes[i]);
+    }
+    // Les joints du carrelage (facultatif) : un repère de distance au sol, utile quand on avance.
+    if (c.carreau > 0.0) {
+        const NkVec3f joint(0.20f, 0.17f, 0.15f);
+        for (int i = 1; double(i) * c.carreau < c.largeur - 1e-9; ++i) {
+            BoiteAlignee(r3d, meshes, double(i) * c.carreau, 0.0005, -c.longueur / 2, 0.008, 0.001, c.longueur, joint);
+        }
+        for (int i = 1; double(i) * c.carreau < c.longueur - 1e-9; ++i) {
+            BoiteAlignee(r3d, meshes, c.largeur / 2, 0.0005, -double(i) * c.carreau, c.largeur, 0.001, 0.008, joint);
+        }
+    }
+    for (size_t rang = 0; rang < elements.size(); ++rang) {
+        const vr51::ElementMural &e = elements[rang];
+        const vr51::Boite b = vr51::BoiteDElement(e, c, int(rang));
+        BoiteAlignee(r3d, meshes, b.cx, b.cy, b.cz, b.tx, b.ty, b.tz,
+                     NkVec3f(float(e.rouge), float(e.vert), float(e.bleu)));
     }
     // Le mètre virtuel : un ruban gradué tous les 10 cm au pied du mur du fond (z = -longueur), rouge
     // à chaque mètre entier, sur toute la largeur ; et un mètre debout de 1 m contre ce mur.
@@ -572,7 +612,7 @@ void DessineLaScene(NkRenderer *renderer, NkICommandBuffer *cmd, const Oeil &oei
     sctx.lights.PushBack(bas);
 
     r3d->BeginScene(sctx);
-    DessineLaSalle(r3d, meshes, p.cotes);
+    DessineLaSalle(r3d, meshes, p.cotes, p.murs);
     DessineLesObjets(r3d, r, p, main);
     DessineLeRayon(r3d, meshes, main);
     if (auto *graph = renderer->GetRenderGraph()) graph->Execute(cmd);
@@ -851,7 +891,7 @@ int Relever(const char *fichier, const Reglages &g, const Piece &p) {
         bien = lignes[size_t(precedente)].gpuUs >= 0.0;
     }
     if (bien) {
-        std::FILE *f = std::fopen(fichier, "wb");   // "wb" : fins de ligne LF
+        std::FILE *f = vr51::Ouvrir(fichier, "wb");   // "wb" : fins de ligne LF
         if (f == nullptr) {
             bien = false;
         } else {
@@ -893,7 +933,8 @@ void DitLeRelache(const Piece &p, const vr51::Relache &r, std::FILE *journal) {
 
 int Jouer(const Reglages &g, Piece &p) {
     NkWindowConfig cfg;
-    cfg.title = "VR-51 : la salle (souris, fleches, clic droit, J/L, Echap)";
+    const std::string titre = "VR-51 : " + g.piece + " (souris, fleches, clic droit, J/L, Echap)";
+    cfg.title = titre.c_str();
     cfg.width = g.fenetreL;
     cfg.height = g.fenetreH;
     cfg.centered = true;
@@ -1216,7 +1257,7 @@ bool PointDePrise(const Piece &p, int i, const vr51::Vec3 &main, vr51::Vec3 &poi
 }
 
 int Scenario(const char *cheminJournal, const Reglages &g, Piece &p) {
-    std::FILE *f = std::fopen(cheminJournal, "wb");
+    std::FILE *f = vr51::Ouvrir(cheminJournal, "wb");
     if (f == nullptr) {
         std::fprintf(stderr, "[Salle] journal impossible a ecrire : %s\n", cheminJournal);
         return 1;
@@ -1230,6 +1271,7 @@ int Scenario(const char *cheminJournal, const Reglages &g, Piece &p) {
     Journal(f, "# Scenario du jalon S2 : saisir, deplacer et poser chaque objet, puis se deplacer.\n");
     Journal(f, "# La main est pilotee par le programme (dans le mode jouer, c'est la souris) ;\n");
     Journal(f, "# la saisie, la pose et le deplacement sont le code du jeu (src/interaction).\n");
+    Journal(f, "donnees : %s\n", g.piece.c_str());
     Journal(f, "piece : longueur %.3f, largeur %.3f, hauteur %.3f m ; %zu objets\n", p.cotes.longueur, p.cotes.largeur,
             p.cotes.hauteur, p.objets.size());
     for (const vr51::Objet &ob : p.objets) {
@@ -1346,7 +1388,7 @@ int Scenario(const char *cheminJournal, const Reglages &g, Piece &p) {
 
     capture(g.apres);
     if (!g.sortie.empty()) {
-        std::FILE *s = std::fopen(g.sortie.c_str(), "wb");
+        std::FILE *s = vr51::Ouvrir(g.sortie, "wb");
         if (s != nullptr) {
             std::fprintf(s, "nom,x_m,y_m,z_m,lacet_deg\n# disposition laissee par le scenario du jalon S2\n");
             for (const vr51::Objet &ob : p.objets) {
@@ -1390,6 +1432,7 @@ int nkmain(const NkEntryState &state) {
         const std::string &a = args[i];
         const bool suite = i + 1 < args.size();
         if (a == "--depot" && suite) g.depot = args[++i];
+        else if (a == "--piece" && suite) g.piece = args[++i];
         else if (a == "--sans-objets") g.sansObjets = true;
         else if (a == "--ipd" && suite) g.ipd = float(std::atof(args[++i].c_str()));
         else if (a == "--yeux" && suite) g.yeux = float(std::atof(args[++i].c_str()));

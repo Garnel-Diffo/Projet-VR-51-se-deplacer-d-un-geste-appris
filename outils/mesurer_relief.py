@@ -194,10 +194,10 @@ def centre_rouge(rangees, octets, x0: int, largeur_oeil: int, hauteur: int, prev
     return sx / n, sy / n, n
 
 
-def repere_par_defaut(depot: Path) -> tuple[float, float, float]:
+def repere_par_defaut(depot: Path, piece: str = "donnees/piece") -> tuple[float, float, float]:
     """Le haut rouge du mètre debout de salle.cpp : x = largeur / 2, de 0,90 à 1,00 m, 2 cm du mur du fond."""
     cotes = {}
-    for ligne in (depot / "donnees" / "piece" / "cotes.csv").read_text(encoding="utf-8").splitlines()[1:]:
+    for ligne in (depot / piece / "cotes.csv").read_text(encoding="utf-8").splitlines()[1:]:
         if ligne.strip() and not ligne.startswith("#"):
             nom, valeur = ligne.split(",")[:2]
             cotes[nom.strip()] = float(valeur)
@@ -210,10 +210,11 @@ def main(argv: list[str] | None = None) -> int:
     parseur.add_argument("journal", type=Path)
     parseur.add_argument("--point", help="le repère dans la pièce, x,y,z en mètres")
     parseur.add_argument("--depot", type=Path, default=Path("."), help="pour le repère par défaut (cotes.csv)")
+    parseur.add_argument("--piece", default="donnees/piece", help="le dossier de la pièce dans le dépôt, comme salle")
     parseur.add_argument("--rayon", type=int, default=25, help="demi-côté de la fenêtre de recherche, en pixels")
     args = parseur.parse_args(argv)
 
-    point = tuple(float(v) for v in args.point.split(",")) if args.point else repere_par_defaut(args.depot)
+    point = tuple(float(v) for v in args.point.split(",")) if args.point else repere_par_defaut(args.depot, args.piece)
     largeur, hauteur = taille_png(args.capture)
     largeur_oeil = largeur // 2
     cameras = lire_cameras(args.journal)

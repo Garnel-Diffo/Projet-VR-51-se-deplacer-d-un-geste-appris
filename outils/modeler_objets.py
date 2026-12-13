@@ -1,4 +1,4 @@
-"""Fabrique le modèle .obj de chaque objet du catalogue, à ses dimensions mesurées.
+"""Fabrique le modèle .obj de chaque objet du catalogue, à ses dimensions du catalogue.
 
 Usage, depuis la racine du dépôt :
     python outils/modeler_objets.py                  écrit les modèles de donnees/piece/objets.csv
@@ -10,7 +10,8 @@ Usage, depuis la racine du dépôt :
 Le catalogue (une ligne par objet réel de la pièce) :
     nom,forme,longueur_m,largeur_m,hauteur_m,couleur,modele
 
-Seules les DIMENSIONS HORS TOUT sont mesurées (au mètre ruban, voir docs/PIECE.md). Les proportions
+Les DIMENSIONS HORS TOUT viennent du catalogue : mesurées au mètre ruban pour la pièce réelle
+(donnees/piece, voir docs/PIECE.md), estimées pour la maquette (donnees/maquette). Les proportions
 internes (épaisseur d'un plateau, section d'un pied, hauteur d'une assise) sont des choix de modèle,
 écrits ci-dessous, et ne sont pas présentées comme des mesures. Le modèle tient exactement dans la
 boîte hors tout : le programme de la salle le vérifie au chargement (à 2 cm près, la limite du cadre).
@@ -125,7 +126,7 @@ def texte_obj(fiche):
     L, l, h = fiche["longueur_m"], fiche["largeur_m"], fiche["hauteur_m"]
     lignes = [
         f"# {fiche['nom']} : modèle fabriqué par outils/modeler_objets.py, ne pas modifier à la main.",
-        f"# Forme « {fiche['forme']} », dimensions hors tout mesurées : longueur {L:g} m (x), "
+        f"# Forme « {fiche['forme']} », dimensions hors tout du catalogue : longueur {L:g} m (x), "
         f"largeur {l:g} m (z), hauteur {h:g} m (y).",
         "# Origine au centre de la base ; l'avant de l'objet est vers -z.",
     ]

@@ -2,13 +2,18 @@
 
 Responsable : A (voir `EQUIPE.md`).
 
-Le programme `salle` met dans le simulateur NKXR la salle aux cotes mesurées, ses objets, la tête et
-les deux yeux, avec le déplacement et la saisie des objets (`src/interaction/`). Il ne contient
-aucune dimension de la pièce : tout est lu dans `donnees/piece/`.
+Le programme `salle` met dans le simulateur NKXR la salle aux cotes, ses objets, la tête et les deux
+yeux, avec le déplacement et la saisie des objets (`src/interaction/`). Il ne contient aucune
+dimension de la pièce : tout est lu dans un dossier du dépôt, `donnees/piece/` (les mesures) par
+défaut, ou celui donné par `--piece`. Tant que la salle n'est pas mesurée, on l'essaie avec
+`--piece donnees/maquette` (valeurs estimées, décision D8). Un fichier facultatif `murs.csv` ajoute
+la porte, les fenêtres et le tableau, posés à plat sur les murs ; une ligne `carreau,0.50` dans
+`cotes.csv` dessine les joints du carrelage, un repère de distance quand on avance.
 
 | Fichier | Rôle |
 |---------|------|
-| `cotes.hpp`, `cotes.cpp` | lit et vérifie `donnees/piece/cotes.csv` (refuse une cote absente, nulle ou en double), bâtit le plan de la salle (sol, plafond, quatre murs). Sans le moteur, testé par `tests/cpp/test_cotes.cpp`. |
+| `cotes.hpp`, `cotes.cpp` | lit et vérifie `cotes.csv` (refuse une cote absente, nulle ou en double) et `murs.csv`, bâtit le plan de la salle (sol, plafond, quatre murs, éléments muraux). Sans le moteur, testé par `tests/cpp/test_cotes.cpp`. |
+| `fichier.hpp` | ouvre un fichier dont le chemin contient des caractères non ASCII (le chemin du dépôt de A contient une apostrophe typographique : avant, rien ne s'y lisait). |
 | `salle.cpp` | le programme : session NKXR, rendu DirectX 11 des deux yeux, chargement des modèles, les modes ci-dessous. |
 
 ## Ce que fait le programme
@@ -29,7 +34,7 @@ aucune dimension de la pièce : tout est lu dans `donnees/piece/`.
 ## Les modes
 
 Lancer depuis le dossier qui contient `Resources/` (les nuanceurs du kit), en donnant le dépôt par
-`--depot`.
+`--depot` et, pour la maquette, `--piece donnees/maquette`.
 
 | Mode | Ce qu'il fait |
 |------|---------------|
