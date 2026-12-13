@@ -21,6 +21,7 @@
 //   salle releve <fichier.txt> [--depot D] [--depuis ...] [--cadence N] [--trames N] [--echelle N]
 //       le temps d'image : une ligne par trame (gpu, cpu en microsecondes), le résumé sur stderr.
 //   salle scenario <journal.txt> [--depot D] [--sortie arrangement.csv] [--avant P] [--apres P]
+//                  [--seuls nom1,nom2]   (ne saisir que ces objets)
 //       le déroulé scripté du jalon S2 : chaque objet est saisi, déplacé et posé, puis on avance, on
 //       recule et on tourne ; tout est écrit dans le journal, avec la vérification finale.
 //   salle souris [--depot D]
@@ -113,6 +114,7 @@ struct Reglages {
     std::string capture;       // jouer : image enregistrée à la fin
     std::string sortie;        // scenario : la disposition finale
     std::string avant, apres;  // scenario : les captures
+    std::string seuls;         // scenario : les seuls objets à saisir, noms séparés par des virgules
 };
 
 double MaintenantUs() {
@@ -490,9 +492,9 @@ void DessineLaSalle(NkRender3D *r3d, NkMeshSystem *meshes, const vr51::Cotes &c,
                     const std::vector<vr51::ElementMural> &elements) {
     const vr51::PlanSalle plan = vr51::PlanerLaSalle(c);
     const vr51::Boite *murs[6] = {&plan.sol, &plan.plafond, &plan.murAvant, &plan.murArriere, &plan.murGauche, &plan.murDroit};
-    // Des teintes de salle ordinaire : sol foncé, plafond blanc, murs clairs, chacun à peine teinté
+    // Des teintes de salle ordinaire : sol carrelé crème, plafond blanc, murs clairs, chacun à peine teinté
     // pour qu'on sache vers lequel on regarde (sol, plafond, avant, arrière, gauche, droit).
-    const NkVec3f teintes[6] = {{0.36f, 0.31f, 0.27f}, {0.92f, 0.92f, 0.90f}, {0.66f, 0.72f, 0.80f},
+    const NkVec3f teintes[6] = {{0.56f, 0.53f, 0.46f}, {0.92f, 0.92f, 0.90f}, {0.66f, 0.72f, 0.80f},
                                 {0.84f, 0.78f, 0.64f}, {0.80f, 0.71f, 0.66f}, {0.68f, 0.76f, 0.68f}};
     for (int i = 0; i < 6; ++i) {
         const vr51::Boite &b = *murs[i];
@@ -1301,8 +1303,13 @@ int Scenario(const char *cheminJournal, const Reglages &g, Piece &p) {
     int poses = 0;
     vr51::Manipulation main;
     const double directions[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {0.7071, 0.7071}, {-0.7071, 0.7071}, {0.7071, -0.7071}, {-0.7071, -0.7071}};
+    int demandes = 0;
+    const std::string choisis = "," + g.seuls + ",";
     for (int i = 0; i < int(p.objets.size()); ++i) {
         const vr51::Objet avant = p.objets[size_t(i)];
+        // --seuls : dans une salle pleine, on ne saisit que les objets cités ; les autres restent des obstacles.
+        if (!g.seuls.empty() && choisis.find("," + avant.fiche.nom + ",") == std::string::npos) continue;
+        ++demandes;
         // La main au-dessus et en avant de l'objet, côté +z (là où l'on se tient en regardant vers -z).
         const vr51::Vec3 mainPos = {avant.pose.x, avant.pose.y + avant.fiche.hauteur + 0.85, avant.pose.z + 0.6};
         vr51::Vec3 prise;
@@ -1354,7 +1361,7 @@ int Scenario(const char *cheminJournal, const Reglages &g, Piece &p) {
     }
     std::string erreur;
     const bool possible = vr51::VerifierArrangement(p.objets, p.cotes, erreur);
-    Journal(f, "objets saisis, deplaces et poses : %d sur %zu ; disposition finale %s%s\n", poses, p.objets.size(),
+    Journal(f, "objets saisis, deplaces et poses : %d sur %d ; disposition finale %s%s\n", poses, demandes,
             possible ? "possible" : "IMPOSSIBLE : ", possible ? "" : erreur.c_str());
 
     // ---- Le déplacement aux flèches, à 72 images par seconde. ----
@@ -1400,7 +1407,7 @@ int Scenario(const char *cheminJournal, const Reglages &g, Piece &p) {
     }
     std::fclose(f);
     if (rendu) Ferme(o);
-    return (possible && poses == int(p.objets.size())) ? 0 : 1;
+    return (possible && demandes > 0 && poses == demandes) ? 0 : 1;
 }
 
 bool LireDepart(const std::string &texte, Reglages &g) {
@@ -1446,6 +1453,7 @@ int nkmain(const NkEntryState &state) {
             g.fenetreH = uint32(std::atoi(args[++i].c_str()));
         } else if (a == "--capture" && suite) g.capture = args[++i];
         else if (a == "--sortie" && suite) g.sortie = args[++i];
+        else if (a == "--seuls" && suite) g.seuls = args[++i];
         else if (a == "--avant" && suite) g.avant = args[++i];
         else if (a == "--apres" && suite) g.apres = args[++i];
         else bon = false;
