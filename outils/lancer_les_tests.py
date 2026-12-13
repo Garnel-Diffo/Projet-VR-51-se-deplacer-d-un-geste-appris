@@ -55,7 +55,8 @@ def tests_cpp(exiger):
         ("test_pretraitement.cpp", [os.path.join("src", "geste", "pretraitement.cpp")]),
         ("test_cotes.cpp", [os.path.join("src", "piece", "cotes.cpp")]),
         ("test_deplacement.cpp", [os.path.join("src", "interaction", "deplacement", "deplacement.cpp")]),
-        ("test_objets.cpp", [os.path.join("src", "interaction", "objets", "objets.cpp")]),
+        ("test_objets.cpp", [os.path.join("src", "interaction", "objets", "objets.cpp"),
+                             os.path.join("src", "piece", "cotes.cpp")]),
     ]
     tout_ok = True
     for nom, sources in tests:

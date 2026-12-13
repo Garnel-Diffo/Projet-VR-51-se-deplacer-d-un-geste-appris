@@ -1,0 +1,20 @@
+nom,mur,centre_m,bas_m,largeur_m,hauteur_m,couleur
+# MAQUETTE : VALEURS ESTIMEES, PAS DES MESURES (voir donnees/maquette/README.md).
+# Un element ecrit apres un autre passe devant : chaque cadre est ecrit avant ce qu'il entoure.
+# Porte dans le mur arriere, pres du coin gauche (ouverture de 0,90 sur 2,10).
+porte_cadre,arriere,0.80,0.00,1.02,2.16,#4a3020
+porte,arriere,0.80,0.00,0.90,2.10,#8a5a34
+porte_poignee,arriere,1.12,1.00,0.12,0.04,#c9c9c9
+# Deux fenetres a gauche, une a droite (ouverture de 1,20 sur 1,20, appui a 0,90).
+fenetre_gauche_1_cadre,gauche,2.00,0.84,1.32,1.32,#5f6670
+fenetre_gauche_1,gauche,2.00,0.90,1.20,1.20,#bfe3ff
+fenetre_gauche_1_montant,gauche,2.00,0.90,0.05,1.20,#5f6670
+fenetre_gauche_2_cadre,gauche,4.20,0.84,1.32,1.32,#5f6670
+fenetre_gauche_2,gauche,4.20,0.90,1.20,1.20,#bfe3ff
+fenetre_gauche_2_montant,gauche,4.20,0.90,0.05,1.20,#5f6670
+fenetre_droite_cadre,droit,3.00,0.84,1.32,1.32,#5f6670
+fenetre_droite,droit,3.00,0.90,1.20,1.20,#bfe3ff
+fenetre_droite_montant,droit,3.00,0.90,0.05,1.20,#5f6670
+# Tableau blanc sur le mur avant, au-dessus du metre virtuel (qui s'arrete a 1,00 m).
+tableau_cadre,avant,3.00,1.06,2.48,1.28,#8d949c
+tableau_blanc,avant,3.00,1.10,2.40,1.20,#f4f4f4

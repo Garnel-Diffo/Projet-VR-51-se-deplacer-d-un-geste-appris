@@ -1,0 +1,9 @@
+nom,valeur_m
+# MAQUETTE : VALEURS ESTIMEES, PAS DES MESURES (voir donnees/maquette/README.md).
+# longueur et largeur : la taille donnee pour la salle (6 m sur 6 m), pas encore verifiee au ruban.
+# hauteur : valeur usuelle d'une salle de classe, a mesurer.
+longueur,6.00
+largeur,6.00
+hauteur,3.00
+# carrelage du sol : carreaux de 50 cm, taille usuelle.
+carreau,0.50

@@ -4,6 +4,7 @@ build/
 *.obj
 # ... sauf les modèles des objets de la pièce (texte Wavefront fabriqué par outils/modeler_objets.py)
 !donnees/piece/modeles/*.obj
+!donnees/maquette/modeles/*.obj
 *.o
 *.journal
 *.pdb

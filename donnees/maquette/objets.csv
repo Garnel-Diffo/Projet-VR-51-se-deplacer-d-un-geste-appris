@@ -1,0 +1,17 @@
+nom,forme,longueur_m,largeur_m,hauteur_m,couleur,modele
+# MAQUETTE : VALEURS ESTIMEES, PAS DES MESURES. Tailles usuelles du commerce, a remplacer par les
+# mesures de la salle (donnees/maquette/README.md). Longueur selon x, largeur selon z, hauteur selon y.
+table_poste_1,table,1.20,0.60,0.75,#8b5a2b,donnees/maquette/modeles/table_poste_1.obj
+table_poste_2,table,1.20,0.60,0.75,#8b5a2b,donnees/maquette/modeles/table_poste_2.obj
+table_poste_3,table,1.20,0.60,0.75,#8b5a2b,donnees/maquette/modeles/table_poste_3.obj
+bureau_animateur,table,1.40,0.70,0.75,#5c3a21,donnees/maquette/modeles/bureau_animateur.obj
+ecran_1,ecran,0.55,0.18,0.43,#1c1c1c,donnees/maquette/modeles/ecran_1.obj
+ecran_2,ecran,0.55,0.18,0.43,#1c1c1c,donnees/maquette/modeles/ecran_2.obj
+ecran_3,ecran,0.55,0.18,0.43,#1c1c1c,donnees/maquette/modeles/ecran_3.obj
+unite_centrale,boite,0.20,0.45,0.43,#2b2b2b,donnees/maquette/modeles/unite_centrale.obj
+chaise_1,chaise,0.45,0.48,0.85,#2f4f8f,donnees/maquette/modeles/chaise_1.obj
+chaise_2,chaise,0.45,0.48,0.85,#2f4f8f,donnees/maquette/modeles/chaise_2.obj
+chaise_3,chaise,0.45,0.48,0.85,#2f4f8f,donnees/maquette/modeles/chaise_3.obj
+chaise_animateur,chaise,0.48,0.50,0.95,#8f2f2f,donnees/maquette/modeles/chaise_animateur.obj
+armoire,armoire,0.90,0.45,1.80,#9a8f7a,donnees/maquette/modeles/armoire.obj
+poubelle,boite,0.30,0.30,0.40,#3a7d3a,donnees/maquette/modeles/poubelle.obj

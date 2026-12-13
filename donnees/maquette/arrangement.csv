@@ -1,0 +1,19 @@
+nom,x_m,y_m,z_m,lacet_deg
+# MAQUETTE : disposition proposee, pas un releve de la salle. (x, z) est le centre de l'empreinte,
+# y la hauteur de la base ; lacet 0 : l'avant de l'objet vers -z, +90 : vers -x, -90 : vers +x.
+# Deux postes contre le mur droit (les chaises font face a +x), un contre le mur gauche, le bureau de
+# l'animateur au fond a droite du tableau, l'armoire contre le mur de la porte.
+table_poste_1,5.65,0,-3.60,90
+table_poste_2,5.65,0,-2.20,90
+table_poste_3,0.35,0,-4.60,90
+bureau_animateur,4.60,0,-5.00,0
+ecran_1,5.75,0.75,-3.60,-90
+ecran_2,5.75,0.75,-2.20,-90
+ecran_3,0.25,0.75,-4.60,90
+unite_centrale,5.68,0.75,-3.12,-90
+chaise_1,5.08,0,-3.60,-90
+chaise_2,5.08,0,-2.20,-90
+chaise_3,0.92,0,-4.60,90
+chaise_animateur,4.60,0,-5.62,180
+armoire,5.30,0,-0.25,0
+poubelle,1.70,0,-0.30,0

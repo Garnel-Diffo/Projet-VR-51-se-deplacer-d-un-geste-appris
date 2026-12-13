@@ -1,0 +1,69 @@
+# Scenario du jalon S2 : saisir, deplacer et poser chaque objet, puis se deplacer.
+# La main est pilotee par le programme (dans le mode jouer, c'est la souris) ;
+# la saisie, la pose et le deplacement sont le code du jeu (src/interaction).
+donnees : donnees/maquette
+piece : longueur 6.000, largeur 6.000, hauteur 3.000 m ; 14 objets
+objet : table_poste_1 (table), 1.200 x 0.600 x 0.750 m, en (x 5.650, y 0.000, z -3.600), lacet 90.0 deg
+objet : table_poste_2 (table), 1.200 x 0.600 x 0.750 m, en (x 5.650, y 0.000, z -2.200), lacet 90.0 deg
+objet : table_poste_3 (table), 1.200 x 0.600 x 0.750 m, en (x 0.350, y 0.000, z -4.600), lacet 90.0 deg
+objet : bureau_animateur (table), 1.400 x 0.700 x 0.750 m, en (x 4.600, y 0.000, z -5.000), lacet 0.0 deg
+objet : ecran_1 (ecran), 0.550 x 0.180 x 0.430 m, en (x 5.750, y 0.750, z -3.600), lacet -90.0 deg
+objet : ecran_2 (ecran), 0.550 x 0.180 x 0.430 m, en (x 5.750, y 0.750, z -2.200), lacet -90.0 deg
+objet : ecran_3 (ecran), 0.550 x 0.180 x 0.430 m, en (x 0.250, y 0.750, z -4.600), lacet 90.0 deg
+objet : unite_centrale (boite), 0.200 x 0.450 x 0.430 m, en (x 5.680, y 0.750, z -3.120), lacet -90.0 deg
+objet : chaise_1 (chaise), 0.450 x 0.480 x 0.850 m, en (x 5.080, y 0.000, z -3.600), lacet -90.0 deg
+objet : chaise_2 (chaise), 0.450 x 0.480 x 0.850 m, en (x 5.080, y 0.000, z -2.200), lacet -90.0 deg
+objet : chaise_3 (chaise), 0.450 x 0.480 x 0.850 m, en (x 0.920, y 0.000, z -4.600), lacet 90.0 deg
+objet : chaise_animateur (chaise), 0.480 x 0.500 x 0.950 m, en (x 4.600, y 0.000, z -5.620), lacet 180.0 deg
+objet : armoire (armoire), 0.900 x 0.450 x 1.800 m, en (x 5.300, y 0.000, z -0.250), lacet 0.0 deg
+objet : poubelle (boite), 0.300 x 0.300 x 0.400 m, en (x 1.700, y 0.000, z -0.300), lacet 0.0 deg
+saisi : table_poste_1 (rayon vers x 5.650, y 0.750, z -3.600), avec ce qui est pose dessus
+pose : table_poste_1 en (x 5.650, z -4.200), lacet 90.0 deg, sur le sol (avec ce qu'il porte)
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : table_poste_2 (rayon vers x 5.650, y 0.750, z -2.200), avec ce qui est pose dessus
+pose : table_poste_2 en (x 5.650, z -2.800), lacet 90.0 deg, sur le sol (avec ce qu'il porte)
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : table_poste_3 (rayon vers x 0.350, y 0.750, z -4.600), avec ce qui est pose dessus
+pose : table_poste_3 en (x 0.350, z -5.200), lacet 90.0 deg, sur le sol (avec ce qu'il porte)
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : bureau_animateur (rayon vers x 4.600, y 0.750, z -5.000)
+pose : bureau_animateur en (x 4.000, z -5.000), lacet 0.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : ecran_1 (rayon vers x 5.750, y 1.180, z -4.200)
+pose : ecran_1 en (x 5.150, z -4.200), lacet -90.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : ecran_2 (rayon vers x 5.750, y 1.180, z -2.800)
+pose : ecran_2 en (x 5.150, z -2.800), lacet -90.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : ecran_3 (rayon vers x 0.250, y 1.180, z -5.200)
+pose : ecran_3 en (x 0.850, z -5.200), lacet 90.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : unite_centrale (rayon vers x 5.680, y 1.180, z -3.720)
+pose : unite_centrale en (x 5.680, z -4.320), lacet -90.0 deg, sur table_poste_1
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : chaise_1 (rayon vers x 5.080, y 0.850, z -3.600)
+pose : chaise_1 en (x 4.480, z -3.600), lacet -90.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : chaise_2 (rayon vers x 5.080, y 0.850, z -2.200)
+pose : chaise_2 en (x 4.480, z -2.200), lacet -90.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : chaise_3 (rayon vers x 0.920, y 0.850, z -4.600)
+pose : chaise_3 en (x 1.520, z -4.600), lacet 90.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : chaise_animateur (rayon vers x 4.600, y 0.950, z -5.620)
+pose : chaise_animateur en (x 5.200, z -5.620), lacet 180.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : armoire (rayon vers x 5.300, y 1.800, z -0.250)
+pose : armoire en (x 4.700, z -0.250), lacet 0.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : poubelle (rayon vers x 1.700, y 0.400, z -0.300)
+pose : poubelle en (x 2.300, z -0.300), lacet 0.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+objets saisis, deplaces et poses : 14 sur 14 ; disposition finale possible
+depart (milieu de la piece) : tete en (x 3.000, z -3.000), lacet 0.0 deg
+fleche haut 1 s : tete en (x 3.000, z -4.400), lacet 0.0 deg
+fleche bas 0,5 s : tete en (x 3.000, z -3.700), lacet 0.0 deg
+fleche gauche (un appui) : tete en (x 3.000, z -3.700), lacet 30.0 deg
+fleche droite (deux appuis) : tete en (x 3.000, z -3.700), lacet -30.0 deg
+fleche haut 20 s, vers le mur avant : tete en (x 3.000, z -5.800), lacet 0.0 deg
+  le mur avant est a z = -6.000 : la tete s'arrete a 0.20 m de lui

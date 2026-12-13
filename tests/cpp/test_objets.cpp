@@ -2,7 +2,8 @@
 //
 // La pièce (4 m sur 5 m sur 2,5 m) et les trois objets ci-dessous sont des NOMBRES DE TEST : une
 // table, un écran posé dessus et une chaise qui n'existent pas. Les vrais objets mesurés sont dans
-// donnees/piece/objets.csv.
+// donnees/piece/objets.csv. La fin du test charge la maquette (donnees/maquette) : à lancer depuis la
+// racine du dépôt, comme le fait outils/lancer_les_tests.py.
 #include "interaction/objets/objets.hpp"
 
 #include <cmath>
@@ -223,6 +224,47 @@ int main() {
     r = main.Relacher(objets);
     Verifie(!r.ramene && r.portes.size() == 1 && vr51::VerifierArrangement(objets, cotes, erreur),
             "relâchées, la table et l'écran forment une disposition possible");
+
+    // Rien ne se pose sur une chaise ni sur un écran : le haut de leur boîte n'est pas un dessus.
+    {
+        Objet chaise;
+        chaise.fiche = {"chaise_t", "chaise", 0.60, 0.60, 0.90, 0.0, 0.0, 0.0, "a.obj"};
+        chaise.pose = {1.0, 0.0, -1.0, 0.0};
+        Objet petit;
+        petit.fiche = {"petit_t", "boite", 0.20, 0.20, 0.20, 0.0, 0.0, 0.0, "b.obj"};
+        petit.pose = {1.0, 0.90, -1.0, 0.0};
+        const std::vector<Objet> pile = {chaise, petit};
+        int porteur = -2;
+        Verifie(!vr51::PeutPorter(chaise.fiche) && vr51::PeutPorter(petit.fiche), "une chaise ne porte rien, une boîte oui");
+        Verifie(Proche(vr51::HauteurDAppui(pile, 1, petit.pose, {}, porteur), 0.0) && porteur == -1,
+                "au-dessus d'une chaise, l'appui reste le sol");
+        Verifie(!vr51::VerifierArrangement(pile, cotes, erreur) && erreur.find("flotte") != std::string::npos,
+                "une boîte à la hauteur du dossier d'une chaise est refusée : elle flotte");
+    }
+
+    // La maquette du dépôt (valeurs estimées) : le programme doit pouvoir la charger telle quelle.
+    {
+        vr51::Cotes salle;
+        std::vector<FicheObjet> catalogue;
+        std::vector<Pose> poses;
+        std::vector<vr51::ElementMural> murs;
+        std::string texte;
+        Verifie(vr51::LireCotes("donnees/maquette/cotes.csv", salle, erreur), "maquette : les cotes se lisent");
+        Verifie(vr51::LireTexte("donnees/maquette/murs.csv", texte, erreur) &&
+                    vr51::ParserMurs(texte, salle, murs, erreur) && !murs.empty(),
+                "maquette : la porte, les fenêtres et le tableau tiennent sur les murs");
+        Verifie(vr51::LireTexte("donnees/maquette/objets.csv", texte, erreur) &&
+                    vr51::ParserCatalogue(texte, catalogue, erreur) && catalogue.size() >= 5,
+                "maquette : au moins cinq objets au catalogue");
+        Verifie(vr51::LireTexte("donnees/maquette/arrangement.csv", texte, erreur) &&
+                    vr51::ParserArrangement(texte, catalogue, poses, erreur),
+                "maquette : chaque objet a sa place");
+        std::vector<Objet> maquette;
+        for (size_t i = 0; i < catalogue.size() && i < poses.size(); ++i) maquette.push_back({catalogue[i], poses[i]});
+        const bool possible = vr51::VerifierArrangement(maquette, salle, erreur);
+        if (!possible) std::printf("   %s\n", erreur.c_str());
+        Verifie(possible, "maquette : disposition possible (rien dans un mur, en l'air ou dans un autre)");
+    }
 
     std::printf("%d controles, %d echec(s)\n", controles, echecs);
     return echecs == 0 ? 0 : 1;
