@@ -18,8 +18,8 @@
 //
 // Les règles de la pose (décision D6 de DECISIONS.md) :
 //   - un objet se pose sur le sol, ou sur le dessus d'un autre objet si son empreinte y tient
-//     entièrement (le plus haut des dessus possibles) ; seuls les tables, les armoires et les boîtes
-//     ont un dessus (le haut d'une chaise est celui de son dossier, celui d'un écran une tranche) ;
+//     entièrement (le plus haut des dessus possibles) ; seuls les tables, les bureaux, les armoires
+//     et les boîtes ont un dessus (le haut d'une chaise est celui de son dossier, celui d'un écran une tranche) ;
 //   - deux objets ne s'interpénètrent jamais, et un objet reste dans la pièce ;
 //   - relâché à une place interdite, l'objet revient à la dernière place permise qu'il a traversée ;
 //   - ce qui est posé sur un objet le suit quand on le déplace.
@@ -35,7 +35,7 @@ namespace vr51 {
 
 struct FicheObjet {
     std::string nom;        // identifiant sans espace (lettres minuscules, chiffres, _)
-    std::string forme;      // la forme du modèle : table, chaise, armoire, ecran ou boite
+    std::string forme;      // la forme du modèle : table, chaise, armoire, ecran, boite, bureau, ordinateur, fauteuil
     double longueur = 0.0;  // m, selon x
     double largeur = 0.0;   // m, selon z
     double hauteur = 0.0;   // m, selon y
@@ -84,7 +84,7 @@ bool DansLaPiece(const FicheObjet &fiche, const Pose &pose, const Cotes &cotes);
 // Décale (x, z) au plus près pour que l'empreinte tienne entre les murs.
 void RamenerDansLaPiece(const FicheObjet &fiche, Pose &pose, const Cotes &cotes);
 
-// Cette forme a-t-elle un dessus plat où poser quelque chose ? (table, armoire, boite)
+// Cette forme a-t-elle un dessus plat où poser quelque chose ? (table, bureau, armoire, boite)
 bool PeutPorter(const FicheObjet &fiche);
 
 // La hauteur où l'objet `indice` se pose s'il est en (pose.x, pose.z) au lacet pose.lacetDeg : le

@@ -9,6 +9,7 @@ Usage, depuis la racine du dépôt :
 
 Le catalogue (une ligne par objet réel de la pièce) :
     nom,forme,longueur_m,largeur_m,hauteur_m,couleur,modele
+Des objets de même forme et de mêmes dimensions peuvent désigner le même fichier de modèle.
 
 Les DIMENSIONS HORS TOUT viennent du catalogue : mesurées au mètre ruban pour la pièce réelle
 (donnees/piece, voir docs/PIECE.md), estimées pour la maquette (donnees/maquette). Les proportions
@@ -29,7 +30,7 @@ import sys
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOGUE = os.path.join(RACINE, "donnees", "piece", "objets.csv")
-FORMES = ("table", "chaise", "armoire", "ecran", "boite")
+FORMES = ("table", "chaise", "armoire", "ecran", "boite", "bureau", "ordinateur", "fauteuil")
 COLONNES = ["nom", "forme", "longueur_m", "largeur_m", "hauteur_m", "couleur", "modele"]
 
 
@@ -107,6 +108,51 @@ def pieces(forme, L, l, h):
         return [("socle", (-L / 5, L / 5, 0.0, socle, z0, z1)),
                 ("support", (-cou / 2, cou / 2, socle, h - dalle, -cou / 2, cou / 2)),
                 ("dalle", (x0, x1, h - dalle, h, -epaisseur / 2, epaisseur / 2))]
+    if forme == "bureau":
+        # Un bureau informatique : deux flancs ouverts, un plateau, une tablette basse et une
+        # tablette à clavier tirée vers l'avant (-z). Proportions choisies pour le modèle.
+        e = min(0.03, h / 25)                     # épaisseur des planches
+        p = min(0.04, L / 12, l / 12)             # section des montants
+        retrait = 0.2 * l                         # le plateau est en retrait de la tablette à clavier
+        resultat = [("plateau", (x0, x1, h - e, h, z0 + retrait, z1)),
+                    ("clavier", (x0 + p, x1 - p, 0.87 * h - e, 0.87 * h, z0, z0 + 0.5 * l)),
+                    ("tablette", (x0 + p, x1 - p, 0.18 * h, 0.18 * h + e, z1 - 0.45 * l, z1 - p))]
+        for cote, a in (("gauche", x0), ("droit", x1 - p)):
+            resultat.append((f"patin_{cote}", (a, a + p, 0.0, p, z0 + retrait, z1)))
+            resultat.append((f"montant_avant_{cote}", (a, a + p, p, h - e, z0 + retrait, z0 + retrait + p)))
+            resultat.append((f"montant_arriere_{cote}", (a, a + p, p, h - e, z1 - p, z1)))
+        return resultat
+    if forme == "ordinateur":
+        # Une unité centrale à plat et l'écran posé dessus, comme un seul objet à déplacer.
+        unite = min(0.10, 0.22 * h)               # hauteur de l'unité centrale
+        bas = 0.36 * h                            # bas de la dalle au-dessus de la table
+        t = min(0.03, l / 4)                      # épaisseur de la dalle
+        cou = min(0.03, L / 16)
+        recul = 0.1 * l                           # la dalle est un peu en arrière du milieu
+        return [("unite", (-0.35 * L, 0.35 * L, 0.0, unite, z0, z1)),
+                ("pied", (-0.2 * L, 0.2 * L, unite, unite + 0.03 * h, -0.2 * l, 0.3 * l)),
+                ("cou", (-cou, cou, unite + 0.03 * h, bas, recul, recul + t)),
+                ("dalle", (x0, x1, bas, h, recul - t / 2, recul + t / 2))]
+    if forme == "fauteuil":
+        # Un fauteuil à roulettes : piètement en croix, vérin, assise, dossier à l'arrière (+z).
+        c = min(0.05, L / 8, l / 8)               # côté d'une roulette
+        d = min(0.025, L / 10, l / 10)            # demi-largeur d'une branche
+        e = min(0.06, h / 15)                     # épaisseur de l'assise
+        assise = 0.5 * h
+        resultat = [("branche_x", (x0, x1, c, c + d, -d, d)),
+                    ("branche_z", (-d, d, c, c + d, z0, z1)),
+                    ("roulette_gauche", (x0, x0 + c, 0.0, c, -c / 2, c / 2)),
+                    ("roulette_droite", (x1 - c, x1, 0.0, c, -c / 2, c / 2)),
+                    ("roulette_avant", (-c / 2, c / 2, 0.0, c, z0, z0 + c)),
+                    ("roulette_arriere", (-c / 2, c / 2, 0.0, c, z1 - c, z1)),
+                    ("verin", (-d, d, c + d, assise - e, -d, d)),
+                    ("assise", (0.84 * x0, 0.84 * x1, assise - e, assise, 0.84 * z0, 0.74 * z1)),
+                    ("montant", (-d, d, assise, 0.6 * h, 0.66 * z1, 0.74 * z1)),
+                    ("dossier", (0.76 * x0, 0.76 * x1, 0.6 * h, h, 0.64 * z1, 0.8 * z1))]
+        for cote, a in (("gauche", 0.92 * x0), ("droit", 0.92 * x1 - d)):
+            resultat.append((f"accoudoir_{cote}", (a, a + d, 0.68 * h, 0.71 * h, 0.4 * z0, 0.5 * z1)))
+            resultat.append((f"support_{cote}", (a, a + d, assise - e, 0.68 * h, 0.1 * z1, 0.25 * z1)))
+        return resultat
     raise ErreurCatalogue(f"forme inconnue : {forme}")
 
 
@@ -124,8 +170,9 @@ _FACES = [
 def texte_obj(fiche):
     """Le texte .obj (fins de ligne LF) du modèle d'une fiche."""
     L, l, h = fiche["longueur_m"], fiche["largeur_m"], fiche["hauteur_m"]
+    modele = os.path.splitext(os.path.basename(fiche["modele"]))[0]
     lignes = [
-        f"# {fiche['nom']} : modèle fabriqué par outils/modeler_objets.py, ne pas modifier à la main.",
+        f"# {modele} : modèle fabriqué par outils/modeler_objets.py, ne pas modifier à la main.",
         f"# Forme « {fiche['forme']} », dimensions hors tout du catalogue : longueur {L:g} m (x), "
         f"largeur {l:g} m (z), hauteur {h:g} m (y).",
         "# Origine au centre de la base ; l'avant de l'objet est vers -z.",

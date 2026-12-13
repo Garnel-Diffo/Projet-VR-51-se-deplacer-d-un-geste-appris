@@ -147,8 +147,9 @@ bool ParserCatalogue(const std::string &texte, std::vector<FicheObjet> &fiches, 
             return false;
         }
         if (f.forme != "table" && f.forme != "chaise" && f.forme != "armoire" && f.forme != "ecran" &&
-            f.forme != "boite") {
-            erreur = Ligne(numero) + "forme « " + f.forme + " » inconnue (table, chaise, armoire, ecran, boite)";
+            f.forme != "boite" && f.forme != "bureau" && f.forme != "ordinateur" && f.forme != "fauteuil") {
+            erreur = Ligne(numero) + "forme « " + f.forme +
+                     " » inconnue (table, chaise, armoire, ecran, boite, bureau, ordinateur, fauteuil)";
             return false;
         }
         double *dimensions[3] = {&f.longueur, &f.largeur, &f.hauteur};
@@ -286,7 +287,7 @@ void RamenerDansLaPiece(const FicheObjet &fiche, Pose &pose, const Cotes &cotes)
 }
 
 bool PeutPorter(const FicheObjet &fiche) {
-    return fiche.forme == "table" || fiche.forme == "armoire" || fiche.forme == "boite";
+    return fiche.forme == "table" || fiche.forme == "bureau" || fiche.forme == "armoire" || fiche.forme == "boite";
 }
 
 double HauteurDAppui(const std::vector<Objet> &objets, int indice, const Pose &pose,
