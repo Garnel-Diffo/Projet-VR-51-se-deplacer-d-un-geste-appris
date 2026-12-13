@@ -1,0 +1,173 @@
+# Scenario du jalon S2 : saisir, deplacer et poser chaque objet, puis se deplacer.
+# La main est pilotee par le programme (dans le mode jouer, c'est la souris) ;
+# la saisie, la pose et le deplacement sont le code du jeu (src/interaction).
+donnees : donnees/releve_photos
+piece : longueur 10.000, largeur 7.300, hauteur 3.030 m ; 140 objets
+objet : bureau_fenetres_1 (bureau), 0.650 x 0.650 x 0.760 m, en (x 0.425, y 0.000, z -1.280), lacet -90.0 deg
+objet : ordi_fenetres_1 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 0.335, y 0.760, z -1.280), lacet -90.0 deg
+objet : chaise_fenetres_1 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 1.050, y 0.000, z -1.280), lacet 90.0 deg
+objet : bureau_fenetres_2 (bureau), 0.650 x 0.650 x 0.760 m, en (x 0.425, y 0.000, z -1.930), lacet -90.0 deg
+objet : ordi_fenetres_2 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 0.335, y 0.760, z -1.930), lacet -90.0 deg
+objet : chaise_fenetres_2 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 1.050, y 0.000, z -1.930), lacet 90.0 deg
+objet : bureau_fenetres_3 (bureau), 0.650 x 0.650 x 0.760 m, en (x 0.425, y 0.000, z -2.580), lacet -90.0 deg
+objet : ordi_fenetres_3 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 0.335, y 0.760, z -2.580), lacet -90.0 deg
+objet : chaise_fenetres_3 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 1.050, y 0.000, z -2.580), lacet 90.0 deg
+objet : bureau_fenetres_4 (bureau), 0.650 x 0.650 x 0.760 m, en (x 0.425, y 0.000, z -3.230), lacet -90.0 deg
+objet : ordi_fenetres_4 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 0.335, y 0.760, z -3.230), lacet -90.0 deg
+objet : chaise_fenetres_4 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 1.050, y 0.000, z -3.230), lacet 90.0 deg
+objet : bureau_fenetres_5 (bureau), 0.650 x 0.650 x 0.760 m, en (x 0.425, y 0.000, z -4.060), lacet -90.0 deg
+objet : ordi_fenetres_5 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 0.335, y 0.760, z -4.060), lacet -90.0 deg
+objet : chaise_fenetres_5 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 1.050, y 0.000, z -4.060), lacet 90.0 deg
+objet : bureau_fenetres_6 (bureau), 0.650 x 0.650 x 0.760 m, en (x 0.425, y 0.000, z -4.920), lacet -90.0 deg
+objet : ordi_fenetres_6 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 0.335, y 0.760, z -4.920), lacet -90.0 deg
+objet : chaise_fenetres_6 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 1.050, y 0.000, z -4.920), lacet 90.0 deg
+objet : bureau_fenetres_7 (bureau), 0.650 x 0.650 x 0.760 m, en (x 0.425, y 0.000, z -5.700), lacet -90.0 deg
+objet : ordi_fenetres_7 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 0.335, y 0.760, z -5.700), lacet -90.0 deg
+objet : chaise_fenetres_7 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 1.050, y 0.000, z -5.700), lacet 90.0 deg
+objet : bureau_fenetres_8 (bureau), 0.650 x 0.650 x 0.760 m, en (x 0.425, y 0.000, z -6.450), lacet -90.0 deg
+objet : ordi_fenetres_8 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 0.335, y 0.760, z -6.450), lacet -90.0 deg
+objet : chaise_fenetres_8 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 1.050, y 0.000, z -6.450), lacet 90.0 deg
+objet : bureau_fenetres_9 (bureau), 0.650 x 0.650 x 0.760 m, en (x 0.425, y 0.000, z -7.200), lacet -90.0 deg
+objet : ordi_fenetres_9 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 0.335, y 0.760, z -7.200), lacet -90.0 deg
+objet : chaise_fenetres_9 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 1.050, y 0.000, z -7.200), lacet 90.0 deg
+objet : bureau_oppose_1 (bureau), 0.650 x 0.650 x 0.760 m, en (x 6.875, y 0.000, z -1.280), lacet 90.0 deg
+objet : ordi_oppose_1 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 6.965, y 0.760, z -1.280), lacet 90.0 deg
+objet : chaise_oppose_1 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 6.250, y 0.000, z -1.280), lacet -90.0 deg
+objet : bureau_oppose_2 (bureau), 0.650 x 0.650 x 0.760 m, en (x 6.875, y 0.000, z -1.930), lacet 90.0 deg
+objet : ordi_oppose_2 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 6.965, y 0.760, z -1.930), lacet 90.0 deg
+objet : chaise_oppose_2 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 6.250, y 0.000, z -1.930), lacet -90.0 deg
+objet : bureau_oppose_3 (bureau), 0.650 x 0.650 x 0.760 m, en (x 6.875, y 0.000, z -2.870), lacet 90.0 deg
+objet : ordi_oppose_3 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 6.965, y 0.760, z -2.870), lacet 90.0 deg
+objet : chaise_oppose_3 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 6.250, y 0.000, z -2.870), lacet -90.0 deg
+objet : bureau_oppose_4 (bureau), 0.650 x 0.650 x 0.760 m, en (x 6.875, y 0.000, z -3.520), lacet 90.0 deg
+objet : ordi_oppose_4 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 6.965, y 0.760, z -3.520), lacet 90.0 deg
+objet : chaise_oppose_4 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 6.250, y 0.000, z -3.520), lacet -90.0 deg
+objet : bureau_oppose_5 (bureau), 0.650 x 0.650 x 0.760 m, en (x 6.875, y 0.000, z -4.300), lacet 90.0 deg
+objet : ordi_oppose_5 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 6.965, y 0.760, z -4.300), lacet 90.0 deg
+objet : chaise_oppose_5 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 6.250, y 0.000, z -4.300), lacet -90.0 deg
+objet : bureau_oppose_6 (bureau), 0.650 x 0.650 x 0.760 m, en (x 6.875, y 0.000, z -5.100), lacet 90.0 deg
+objet : ordi_oppose_6 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 6.965, y 0.760, z -5.100), lacet 90.0 deg
+objet : chaise_oppose_6 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 6.250, y 0.000, z -5.100), lacet -90.0 deg
+objet : bureau_oppose_7 (bureau), 0.650 x 0.650 x 0.760 m, en (x 6.875, y 0.000, z -5.900), lacet 90.0 deg
+objet : ordi_oppose_7 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 6.965, y 0.760, z -5.900), lacet 90.0 deg
+objet : chaise_oppose_7 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 6.250, y 0.000, z -5.900), lacet -90.0 deg
+objet : bureau_oppose_8 (bureau), 0.650 x 0.650 x 0.760 m, en (x 6.875, y 0.000, z -6.700), lacet 90.0 deg
+objet : ordi_oppose_8 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 6.965, y 0.760, z -6.700), lacet 90.0 deg
+objet : chaise_oppose_8 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 6.250, y 0.000, z -6.700), lacet -90.0 deg
+objet : bureau_oppose_9 (bureau), 0.650 x 0.650 x 0.760 m, en (x 6.875, y 0.000, z -7.500), lacet 90.0 deg
+objet : ordi_oppose_9 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 6.965, y 0.760, z -7.500), lacet 90.0 deg
+objet : chaise_oppose_9 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 6.250, y 0.000, z -7.500), lacet -90.0 deg
+objet : bureau_porte_1 (bureau), 0.650 x 0.650 x 0.760 m, en (x 1.550, y 0.000, z -0.425), lacet 0.0 deg
+objet : ordi_porte_1 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 1.550, y 0.760, z -0.335), lacet 0.0 deg
+objet : chaise_porte_1 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 1.660, y 0.000, z -1.050), lacet 180.0 deg
+objet : bureau_porte_2 (bureau), 0.650 x 0.650 x 0.760 m, en (x 2.950, y 0.000, z -0.425), lacet 0.0 deg
+objet : ordi_porte_2 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 2.950, y 0.760, z -0.335), lacet 0.0 deg
+objet : chaise_porte_2 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 2.950, y 0.000, z -1.050), lacet 180.0 deg
+objet : bureau_porte_3 (bureau), 0.650 x 0.650 x 0.760 m, en (x 3.600, y 0.000, z -0.425), lacet 0.0 deg
+objet : ordi_porte_3 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 3.600, y 0.760, z -0.335), lacet 0.0 deg
+objet : chaise_porte_3 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 3.600, y 0.000, z -1.050), lacet 180.0 deg
+objet : bureau_porte_4 (bureau), 0.650 x 0.650 x 0.760 m, en (x 4.250, y 0.000, z -0.425), lacet 0.0 deg
+objet : ordi_porte_4 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 4.250, y 0.760, z -0.335), lacet 0.0 deg
+objet : chaise_porte_4 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 4.250, y 0.000, z -1.050), lacet 180.0 deg
+objet : bureau_porte_5 (bureau), 0.650 x 0.650 x 0.760 m, en (x 4.900, y 0.000, z -0.425), lacet 0.0 deg
+objet : ordi_porte_5 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 4.900, y 0.760, z -0.335), lacet 0.0 deg
+objet : chaise_porte_5 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 4.900, y 0.000, z -1.050), lacet 180.0 deg
+objet : bureau_porte_6 (bureau), 0.650 x 0.650 x 0.760 m, en (x 5.550, y 0.000, z -0.425), lacet 0.0 deg
+objet : ordi_porte_6 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 5.550, y 0.760, z -0.335), lacet 0.0 deg
+objet : chaise_porte_6 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 5.550, y 0.000, z -1.050), lacet 180.0 deg
+objet : bureau_r1_porte_1 (bureau), 0.650 x 0.650 x 0.760 m, en (x 2.675, y 0.000, z -2.525), lacet 180.0 deg
+objet : ordi_r1_porte_1 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 2.675, y 0.760, z -2.615), lacet 180.0 deg
+objet : chaise_r1_porte_1 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 2.675, y 0.000, z -1.900), lacet 0.0 deg
+objet : bureau_r1_fond_1 (bureau), 0.650 x 0.650 x 0.760 m, en (x 2.675, y 0.000, z -3.175), lacet 0.0 deg
+objet : ordi_r1_fond_1 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 2.675, y 0.760, z -3.085), lacet 0.0 deg
+objet : chaise_r1_fond_1 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 2.675, y 0.000, z -3.800), lacet 180.0 deg
+objet : bureau_r1_porte_2 (bureau), 0.650 x 0.650 x 0.760 m, en (x 3.325, y 0.000, z -2.525), lacet 180.0 deg
+objet : ordi_r1_porte_2 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 3.325, y 0.760, z -2.615), lacet 180.0 deg
+objet : chaise_r1_porte_2 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 3.325, y 0.000, z -1.900), lacet 0.0 deg
+objet : bureau_r1_fond_2 (bureau), 0.650 x 0.650 x 0.760 m, en (x 3.325, y 0.000, z -3.175), lacet 0.0 deg
+objet : ordi_r1_fond_2 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 3.325, y 0.760, z -3.085), lacet 0.0 deg
+objet : chaise_r1_fond_2 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 3.325, y 0.000, z -3.800), lacet 180.0 deg
+objet : bureau_r1_porte_3 (bureau), 0.650 x 0.650 x 0.760 m, en (x 3.975, y 0.000, z -2.525), lacet 180.0 deg
+objet : ordi_r1_porte_3 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 3.975, y 0.760, z -2.615), lacet 180.0 deg
+objet : chaise_r1_porte_3 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 3.975, y 0.000, z -1.900), lacet 0.0 deg
+objet : bureau_r1_fond_3 (bureau), 0.650 x 0.650 x 0.760 m, en (x 3.975, y 0.000, z -3.175), lacet 0.0 deg
+objet : ordi_r1_fond_3 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 3.975, y 0.760, z -3.085), lacet 0.0 deg
+objet : chaise_r1_fond_3 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 3.975, y 0.000, z -3.800), lacet 180.0 deg
+objet : bureau_r1_porte_4 (bureau), 0.650 x 0.650 x 0.760 m, en (x 4.625, y 0.000, z -2.525), lacet 180.0 deg
+objet : ordi_r1_porte_4 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 4.625, y 0.760, z -2.615), lacet 180.0 deg
+objet : chaise_r1_porte_4 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 4.625, y 0.000, z -1.900), lacet 0.0 deg
+objet : bureau_r1_fond_4 (bureau), 0.650 x 0.650 x 0.760 m, en (x 4.625, y 0.000, z -3.175), lacet 0.0 deg
+objet : ordi_r1_fond_4 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 4.625, y 0.760, z -3.085), lacet 0.0 deg
+objet : chaise_r1_fond_4 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 4.625, y 0.000, z -3.800), lacet 180.0 deg
+objet : bureau_r2_porte_1 (bureau), 0.650 x 0.650 x 0.760 m, en (x 2.675, y 0.000, z -6.825), lacet 180.0 deg
+objet : ordi_r2_porte_1 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 2.675, y 0.760, z -6.915), lacet 180.0 deg
+objet : chaise_r2_porte_1 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 2.675, y 0.000, z -6.200), lacet 0.0 deg
+objet : bureau_r2_fond_1 (bureau), 0.650 x 0.650 x 0.760 m, en (x 2.675, y 0.000, z -7.475), lacet 0.0 deg
+objet : ordi_r2_fond_1 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 2.675, y 0.760, z -7.385), lacet 0.0 deg
+objet : chaise_r2_fond_1 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 2.675, y 0.000, z -8.100), lacet 180.0 deg
+objet : bureau_r2_porte_2 (bureau), 0.650 x 0.650 x 0.760 m, en (x 3.325, y 0.000, z -6.825), lacet 180.0 deg
+objet : ordi_r2_porte_2 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 3.325, y 0.760, z -6.915), lacet 180.0 deg
+objet : chaise_r2_porte_2 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 3.325, y 0.000, z -6.200), lacet 0.0 deg
+objet : bureau_r2_fond_2 (bureau), 0.650 x 0.650 x 0.760 m, en (x 3.325, y 0.000, z -7.475), lacet 0.0 deg
+objet : ordi_r2_fond_2 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 3.325, y 0.760, z -7.385), lacet 0.0 deg
+objet : chaise_r2_fond_2 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 3.325, y 0.000, z -8.100), lacet 180.0 deg
+objet : bureau_r2_porte_3 (bureau), 0.650 x 0.650 x 0.760 m, en (x 3.975, y 0.000, z -6.825), lacet 180.0 deg
+objet : ordi_r2_porte_3 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 3.975, y 0.760, z -6.915), lacet 180.0 deg
+objet : chaise_r2_porte_3 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 3.975, y 0.000, z -6.200), lacet 0.0 deg
+objet : bureau_r2_fond_3 (bureau), 0.650 x 0.650 x 0.760 m, en (x 3.975, y 0.000, z -7.475), lacet 0.0 deg
+objet : ordi_r2_fond_3 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 3.975, y 0.760, z -7.385), lacet 0.0 deg
+objet : chaise_r2_fond_3 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 3.975, y 0.000, z -8.100), lacet 180.0 deg
+objet : bureau_r2_porte_4 (bureau), 0.650 x 0.650 x 0.760 m, en (x 4.625, y 0.000, z -6.825), lacet 180.0 deg
+objet : ordi_r2_porte_4 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 4.625, y 0.760, z -6.915), lacet 180.0 deg
+objet : chaise_r2_porte_4 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 4.625, y 0.000, z -6.200), lacet 0.0 deg
+objet : bureau_r2_fond_4 (bureau), 0.650 x 0.650 x 0.760 m, en (x 4.625, y 0.000, z -7.475), lacet 0.0 deg
+objet : ordi_r2_fond_4 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 4.625, y 0.760, z -7.385), lacet 0.0 deg
+objet : chaise_r2_fond_4 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 4.625, y 0.000, z -8.100), lacet 180.0 deg
+objet : bureau_fond_1 (bureau), 0.650 x 0.650 x 0.760 m, en (x 3.450, y 0.000, z -9.575), lacet 180.0 deg
+objet : ordi_fond_1 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 3.450, y 0.760, z -9.665), lacet 180.0 deg
+objet : chaise_fond_1 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 3.450, y 0.000, z -8.950), lacet 0.0 deg
+objet : bureau_fond_2 (bureau), 0.650 x 0.650 x 0.760 m, en (x 4.100, y 0.000, z -9.575), lacet 180.0 deg
+objet : ordi_fond_2 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 4.100, y 0.760, z -9.665), lacet 180.0 deg
+objet : chaise_fond_2 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 4.100, y 0.000, z -8.950), lacet 0.0 deg
+objet : bureau_fond_3 (bureau), 0.650 x 0.650 x 0.760 m, en (x 4.750, y 0.000, z -9.575), lacet 180.0 deg
+objet : ordi_fond_3 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 4.750, y 0.760, z -9.665), lacet 180.0 deg
+objet : chaise_fond_3 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 4.750, y 0.000, z -8.950), lacet 0.0 deg
+objet : bureau_fond_4 (bureau), 0.650 x 0.650 x 0.760 m, en (x 5.400, y 0.000, z -9.575), lacet 180.0 deg
+objet : ordi_fond_4 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 5.400, y 0.760, z -9.665), lacet 180.0 deg
+objet : chaise_fond_4 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 5.400, y 0.000, z -8.950), lacet 0.0 deg
+objet : bureau_fond_5 (bureau), 0.650 x 0.650 x 0.760 m, en (x 6.050, y 0.000, z -9.575), lacet 180.0 deg
+objet : ordi_fond_5 (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 6.050, y 0.760, z -9.665), lacet 180.0 deg
+objet : chaise_fond_5 (fauteuil), 0.560 x 0.560 x 0.950 m, en (x 6.050, y 0.000, z -8.950), lacet 0.0 deg
+objet : bureau_animateur (table), 1.400 x 0.700 x 0.750 m, en (x 1.900, y 0.000, z -9.000), lacet 0.0 deg
+objet : ordi_animateur (ordinateur), 0.480 x 0.300 x 0.470 m, en (x 2.200, y 0.750, z -9.000), lacet 180.0 deg
+objet : chaise_animateur (fauteuil), 0.560 x 0.560 x 1.150 m, en (x 1.900, y 0.000, z -9.670), lacet 0.0 deg
+objet : climatiseur_sol (armoire), 0.500 x 0.400 x 1.750 m, en (x 0.380, y 0.000, z -9.750), lacet 0.0 deg
+objet : chaise_verte (chaise), 0.450 x 0.480 x 0.800 m, en (x 0.750, y 0.000, z -0.420), lacet 180.0 deg
+capture : C:/andbuild-proj/apercu/scenario_avant.png ecrite
+saisi : chaise_fenetres_2 (rayon vers x 1.050, y 0.950, z -1.930)
+pose : chaise_fenetres_2 en (x 1.650, z -1.930), lacet 90.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : chaise_r1_porte_1 (rayon vers x 2.675, y 0.950, z -1.900)
+pose : chaise_r1_porte_1 en (x 2.251, z -1.476), lacet 0.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : bureau_animateur (rayon vers x 1.900, y 0.750, z -9.000), avec ce qui est pose dessus
+pose : bureau_animateur en (x 1.300, z -9.000), lacet 0.0 deg, sur le sol (avec ce qu'il porte)
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : chaise_animateur (rayon vers x 1.900, y 1.150, z -9.670)
+pose : chaise_animateur en (x 2.500, z -9.670), lacet 0.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : climatiseur_sol (rayon vers x 0.380, y 1.750, z -9.750)
+pose : climatiseur_sol en (x 0.980, z -9.750), lacet 0.0 deg, sur le sol
+  deplacement mesure : 0.600 m (demande 0.600 m)
+saisi : chaise_verte (rayon vers x 0.750, y 0.800, z -0.420)
+pose : chaise_verte en (x 0.450, z -0.420), lacet 180.0 deg, sur le sol
+  deplacement mesure : 0.300 m (demande 0.300 m)
+objets saisis, deplaces et poses : 6 sur 6 ; disposition finale possible
+depart (milieu de la piece) : tete en (x 3.650, z -5.000), lacet 0.0 deg
+fleche haut 1 s : tete en (x 3.650, z -6.400), lacet 0.0 deg
+fleche bas 0,5 s : tete en (x 3.650, z -5.700), lacet 0.0 deg
+fleche gauche (un appui) : tete en (x 3.650, z -5.700), lacet 30.0 deg
+fleche droite (deux appuis) : tete en (x 3.650, z -5.700), lacet -30.0 deg
+fleche haut 20 s, vers le mur avant : tete en (x 3.650, z -9.800), lacet 0.0 deg
+  le mur avant est a z = -10.000 : la tete s'arrete a 0.20 m de lui
+capture : C:/andbuild-proj/apercu/scenario_apres.png ecrite

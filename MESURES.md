@@ -34,6 +34,9 @@ mesure quand il existe). Ne pas recopier le chiffre de l'autre machine.
 | A | A | maquette sans objets : murs, porte, fenêtres, tableau, carrelage, mètre virtuel (passage 2) | 28,4 | 36,6 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 15,3, p95 160,7 ; `docs/releves/releve_vide_2.txt` | 2026-12-13 |
 | A | A | maquette avec ses 14 objets (passage 1) | 51,3 | 54,4 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 7,2, p95 17,4 ; `docs/releves/releve_objets_1.txt` | 2026-12-13 |
 | A | A | maquette avec ses 14 objets (passage 2) | 29,5 | 37,5 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 8,4, p95 17,0 ; `docs/releves/releve_objets_2.txt` | 2026-12-13 |
+| A | A | salle estimée d'après photos, sans objets : murs, porte, fenêtres, carrelage (66 éléments muraux) | 57,4 | 59,1 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 8,5, p95 17,9 ; `docs/releves/releve_photos_vide.txt` | 2026-12-13 |
+| A | A | salle estimée avec ses 140 objets (passage 1) | 78,5 | 81,0 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 14,6, p95 29,8 ; `docs/releves/releve_photos_pleine_1.txt` | 2026-12-13 |
+| A | A | salle estimée avec ses 140 objets (passage 2) | 78,7 | 81,9 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 12,7, p95 32,5 ; `docs/releves/releve_photos_pleine_2.txt` | 2026-12-13 |
 | B | B | | | | | | |
 
 **Commande (A).** `salle releve fichier.txt --depot <dépôt> --piece donnees/maquette` (avec
@@ -46,6 +49,11 @@ vérifiée (supposée : la fréquence de la carte intégrée, à cadence imposé
 grandeur est solide : 30 à 50 ms de GPU par image, loin des 13,9 ms qu'il faudrait pour 72 images par
 seconde. Les 14 objets ajoutent 1 à 3 ms, moins que l'écart entre deux passages. Ces temps portent sur
 la maquette, pas sur la salle réelle.
+
+**Salle estimée d'après photos.** Même commande avec `--piece donnees/releve_photos`. Les deux
+passages de la salle pleine s'accordent à 0,2 ms près. Les 140 objets ajoutent environ 21 ms de GPU à
+la salle vide (un seul passage pour elle). 78,5 ms, c'est 5,6 fois les 13,9 ms d'une image à 72 Hz :
+c'est le point de départ de l'optimisation de S4.
 
 ## Prédiction de pose active et inactive (S1)
 
