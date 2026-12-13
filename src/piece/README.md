@@ -77,8 +77,9 @@ Les chiffres, leur méthode et leur date sont dans `MESURES.md`.
 
 ## Limites
 
-- Sur la machine A (carte graphique intégrée), une image prend de l'ordre de la centaine de
-  millisecondes : très loin des 72 images par seconde du simulateur. Le confort ne peut pas être jugé
+- Sur la machine A (carte graphique intégrée), une image en fenêtre prend de l'ordre de la centaine de
+  millisecondes, et le GPU seul 30 à 50 ms sans fenêtre (`MESURES.md`) : loin des 72 images par
+  seconde du simulateur. Le confort ne peut pas être jugé
   sur cette machine ; le coût de la stéréo et une optimisation mesurée sont l'objectif S4.
 - La prédiction de pose active puis inactive (objectif S1) n'est pas encore comparée.
 - Le programme n'a tourné qu'avec le simulateur, jamais avec un casque.

@@ -30,8 +30,22 @@ mesure quand il existe). Ne pas recopier le chiffre de l'autre machine.
 
 | Membre | Machine | Scène mesurée | Temps d'image médian (ms) | Percentile 95 (ms) | Nombre de trames | Méthode | Date |
 |--------|---------|---------------|---------------------------|--------------------|------------------|---------|------|
-| A | A | | | | | | |
+| A | A | maquette sans objets : murs, porte, fenêtres, tableau, carrelage, mètre virtuel (passage 1) | 48,2 | 49,6 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 8,0, p95 14,6 ; `docs/releves/releve_vide_1.txt` | 2026-12-13 |
+| A | A | maquette sans objets : murs, porte, fenêtres, tableau, carrelage, mètre virtuel (passage 2) | 28,4 | 36,6 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 15,3, p95 160,7 ; `docs/releves/releve_vide_2.txt` | 2026-12-13 |
+| A | A | maquette avec ses 14 objets (passage 1) | 51,3 | 54,4 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 7,2, p95 17,4 ; `docs/releves/releve_objets_1.txt` | 2026-12-13 |
+| A | A | maquette avec ses 14 objets (passage 2) | 29,5 | 37,5 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 8,4, p95 17,0 ; `docs/releves/releve_objets_2.txt` | 2026-12-13 |
 | B | B | | | | | | |
+
+**Commande (A).** `salle releve fichier.txt --depot <dépôt> --piece donnees/maquette` (avec
+`--sans-objets` pour les lignes sans objets), depuis le dossier des nuanceurs : sans fenêtre, 640 x 720
+par œil, 4 images par seconde imposées, 8 images d'échauffement puis 60 relevées.
+
+**Ce qu'on peut en dire.** La même scène donne 48,2 puis 28,4 ms de GPU sans objets, 51,3 puis
+29,5 ms avec : un facteur 1,7 entre deux passages à quelques minutes d'écart. La cause n'est pas
+vérifiée (supposée : la fréquence de la carte intégrée, à cadence imposée aussi basse). Seul l'ordre de
+grandeur est solide : 30 à 50 ms de GPU par image, loin des 13,9 ms qu'il faudrait pour 72 images par
+seconde. Les 14 objets ajoutent 1 à 3 ms, moins que l'écart entre deux passages. Ces temps portent sur
+la maquette, pas sur la salle réelle.
 
 ## Prédiction de pose active et inactive (S1)
 
