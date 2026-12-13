@@ -14,15 +14,20 @@ Un geste mal reconnu **ne déplace rien**, plutôt qu'un déplacement faux.
 | Jalon | Objectif du cadre | Notre part du sujet | État |
 |-------|-------------------|---------------------|------|
 | S1 (30 nov. - 6 déc.) | `docs/PIECE.md` ; pièce vide aux cotes ; tête et deux yeux ; temps d'image par membre | prétraitement des traces Python et C++ identique et testé, protocole | prétraitement fait et testé ; pièce, deux yeux et temps d'image livrés en retard, avec S2 (le temps d'image de B reste à mesurer) |
-| S2 (7 - 13 déc.) | cinq objets chargés, saisis, posés ; déplacement ; protocole de l'étude | déplacement classique, manette virtuelle vérifiée | programme `salle` (objets, saisie, pose, déplacement) sur la maquette estimée, protocole (`docs/protocole-etude.md`), vérification de la souris brute (D1) ; mesures de la salle à faire |
+| S2 (7 - 13 déc.) | cinq objets chargés, saisis, posés ; déplacement ; protocole de l'étude | déplacement classique, manette virtuelle vérifiée | programme `salle` (objets, saisie, pose, déplacement) sur la maquette et sur la salle estimée d'après photos, protocole (`docs/protocole-etude.md`), vérification de la souris brute (D1) ; mesures de la salle au ruban à faire |
 | S3 (14 - 20 déc.) | panneau lisible, son placé | enregistreur de gestes, essai à blanc | à faire |
 | S4 (21 - 27 déc.) | coût de la stéréo, une optimisation mesurée | collecte, entraînement, passage avant C++ | à faire |
 | S5 (28 déc. - 3 janv.) | la pièce se garde et se recharge ; passation de l'étude | rejet, délai mesuré, passation | à faire |
 | S6 (4 - 10 janv.) | paquet, essai de la personne servie, vidéo, rapport, `v1.0` | étude finale | à faire |
 
-**La salle n'est pas encore mesurée.** Le programme se montre sur une **maquette aux valeurs
-estimées** ([`donnees/maquette/`](donnees/maquette/README.md)), qui n'est pas la salle réelle et ne
-compte pas comme des cotes (décision D8). Les mesures iront dans `donnees/piece/` et `docs/PIECE.md`.
+**La salle n'est pas encore mesurée au mètre ruban.** En attendant, le programme se montre sur la
+**salle estimée d'après des photos** ([`donnees/releve_photos/`](donnees/releve_photos/README.md),
+décision D9), qui reproduit sa disposition : deux rangées de huit places face à face et les postes le
+long des murs. La maquette d'essai ([`donnees/maquette/`](donnees/maquette/README.md), D8) reste là
+pour les essais. Aucune des deux ne compte comme des cotes : les mesures iront dans `donnees/piece/`
+et `docs/PIECE.md`.
+
+![La salle estimée, vue depuis la porte (œil gauche et œil droit)](docs/images/releve_vue_depuis_la_porte.png)
 
 **Aucune donnée de personne n'a encore été enregistrée** et aucun chiffre de reconnaissance n'est
 annoncé. Les seuls chiffres du dépôt sont dans [`MESURES.md`](MESURES.md), avec leur machine, leur
@@ -57,10 +62,11 @@ SORTIE=<dossier hors du dépôt>/salle.exe bash outils/construire.sh
 Puis, depuis le dossier qui contient `Resources/` (les nuanceurs du kit) :
 
 ```
-salle jouer --depot <racine du dépôt> --piece donnees/maquette
+salle jouer --depot <racine du dépôt> --piece donnees/releve_photos --depuis 3.65,-0.35,0
 ```
 
-`--piece donnees/maquette` : la salle aux valeurs estimées. Sans lui, le programme lit la pièce
+`--piece donnees/releve_photos` : la salle estimée d'après photos (`donnees/maquette` : la petite
+maquette d'essai). Sans `--piece`, le programme lit la pièce
 mesurée (`donnees/piece/`) et refuse de démarrer tant qu'une cote manque.
 
 Souris : regarder. Flèches : avancer, reculer, tourner de 30 degrés. Clic droit tenu : saisir l'objet
@@ -99,6 +105,7 @@ tests/           tests Python et C++, fichiers de test synthétiques (étiqueté
 outils/          lanceur de tests, construction de salle, modèles des objets, mesure du relief
 donnees/piece/   la pièce mesurée : cotes, catalogue des objets, disposition, modèles .obj
 donnees/maquette/  la même chose aux valeurs estimées, en attendant les mesures
+donnees/releve_photos/  la salle estimée d'après photos, avec l'incertitude de chaque valeur
 donnees/         (plus tard) enregistrements réels de gestes, pseudonymisés
 journal/         un journal de bord par membre, une entrée par semaine
 ```

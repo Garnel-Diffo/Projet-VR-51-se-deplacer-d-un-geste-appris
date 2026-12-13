@@ -52,6 +52,39 @@ programme, une salle aux valeurs estimées est à part, dans `donnees/maquette/`
 de chaque valeur sont dans son `README.md`, décision D8). Aucune de ses valeurs n'entre dans la table
 ci-dessus : une cote n'y est écrite qu'une fois mesurée.
 
+## Relevé estimé d'après photos (en attendant le mètre ruban)
+
+**Ce ne sont pas des mesures.** La table des cotes ci-dessus reste celle du ruban, et ses cases vides
+restent vides. Les valeurs ci-dessous viennent de photos de la salle, avec le carrelage pour échelle ;
+chacune a son incertitude, très au-dessus des 2 cm demandés. Elles sont dans
+[`donnees/releve_photos/`](../donnees/releve_photos/README.md) (décision D9).
+
+| N° sur le plan | Cote | Estimation (m) | Incertitude |
+|----|------|----------------|-------------|
+| 1 | Longueur de la pièce | 10,0 (au moins 6,4 d'après les photos) | ± 1,5 (déduite) |
+| 2 | Largeur de la pièce | 7,30 | ± 0,5 |
+| 3 | Hauteur sous plafond | 3,03 | ± 0,08 |
+| 4 | Largeur de la porte (cadre) | 1,02 | ± 0,10 |
+| 5 | Hauteur de la porte (cadre avec imposte) | 2,76 | ± 0,10 |
+| 6 | Porte, distance au mur des fenêtres | 0,84 | ± 0,10 |
+| 7 | Largeur de la première fenêtre | 0,95 | ± 0,25 |
+| 8 | Appui de la deuxième fenêtre | 0,99 | ± 0,20 |
+| 9 | Plus grand meuble : une rangée de 8 bureaux (L x l x h) | 2,60 x 1,30 x 0,76 | ± 0,3 |
+| 10 | Hauteur du plan de travail | 0,76 | ± 0,03 |
+| 11 | Pilier d'angle (largeur x saillie) | 0,30 x 0,19 | ± 0,05 |
+| 12 | Pilastre du mur opposé aux fenêtres, depuis le mur de la porte | 2,30 | ± 0,3 |
+| 13 | Carreau au sol | 0,30 | ± 0,01 |
+| 14 | Battant de la porte (largeur x hauteur) | 0,93 x 2,09 | ± 0,07 |
+
+![Plan estimé d'après photos](images/plan_releve_photos.png)
+
+| La scène, depuis la porte | La scène, depuis le fond |
+|---|---|
+| ![](images/releve_vue_depuis_la_porte.png) | ![](images/releve_vue_depuis_le_fond.png) |
+
+Les photos qui ont servi montrent des personnes : elles ne vont ni dans le dépôt ni dans la release
+sans leur accord écrit.
+
 ## Croquis
 
 _Croquis vu de dessus avec les cotes numérotées comme ci-dessus._ (image dans la release)
@@ -98,7 +131,8 @@ rien à citer dans `CREDITS.md`.
 | 5 | | | | | |
 
 Formes de modèle possibles : `table` (plateau et quatre pieds), `chaise` (assise, dossier à
-l'arrière, quatre pieds), `armoire` et `boite` (un pavé), `ecran` (pied, support et dalle). Seules les
+l'arrière, quatre pieds), `armoire` et `boite` (un pavé), `ecran` (pied, support et dalle), `bureau` (plateau, tablette à clavier,
+tablette basse), `ordinateur` (unité centrale et écran), `fauteuil` (à roulettes). Seules les
 dimensions hors tout sont des mesures ; les proportions internes sont des choix de modèle, écrits dans
 l'outil.
 

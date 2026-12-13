@@ -187,3 +187,26 @@ salle vraisemblable, qui se dit maquette dans chaque fichier et à l'écran (le 
 le titre de la fenêtre), et la pièce mesurée la remplacera sans toucher au code.
 **Limite.** La maquette ne remplit pas l'exigence du cadre : une pièce réelle mesurée par l'équipe,
 et une scène fidèle à 2 cm près. Les mesures restent à faire.
+
+### D9. En attendant le ruban, une salle inventée ou une estimation d'après photos ? (prise le 13 décembre, A)
+
+**Problème.** La maquette (D8) ne ressemble pas à la salle : 14 objets à des places quelconques,
+alors que la salle a deux rangées de huit places, face à face, et des postes le long des murs. Elle
+n'est pas relevée au ruban, mais nous en avons des photos.
+
+**Options.**
+- **A. Garder la seule maquette** jusqu'au relevé.
+- **B. Ajouter une salle estimée d'après les photos**, dans un troisième dossier
+  (`donnees/releve_photos/`), avec l'incertitude de chaque valeur.
+
+**Choix : B.**
+
+**Raison.** La disposition réelle commande la suite : la place pour se déplacer entre les rangées, la
+position du panneau (S3), les repères de l'étude. Le carrelage, visible sur les photos, donne une
+échelle. Le dossier est à part, et `donnees/piece/` reste réservé aux mesures au ruban. Pour que la
+scène ressemble à la salle, trois formes s'ajoutent à l'outil de modèles (D7) : `bureau`,
+`ordinateur` et `fauteuil` ; des objets identiques partagent un même fichier de modèle.
+
+**Limite.** Ce n'est pas un relevé : les incertitudes vont de 3 cm (hauteur des bureaux) à 1,5 m
+(longueur de la pièce). L'exigence du cadre, à 2 cm près, n'est pas remplie par ce dossier. La scène
+pleine coûte aussi plus cher à dessiner (`MESURES.md`).
