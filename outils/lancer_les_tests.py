@@ -43,7 +43,7 @@ def trouver_compilateur():
 
 
 def tests_cpp(exiger):
-    print("== Tests C++ (parité avec Python, cotes, déplacement, objets) ==")
+    print("== Tests C++ (parité avec Python, cotes, déplacement, objets, panneau, son) ==")
     compilateur = trouver_compilateur()
     if compilateur is None:
         print("NON TESTÉ : aucun compilateur C++ trouvé (clang++, g++, c++, ou pip install ziglang).")
@@ -57,6 +57,11 @@ def tests_cpp(exiger):
         ("test_deplacement.cpp", [os.path.join("src", "interaction", "deplacement", "deplacement.cpp")]),
         ("test_objets.cpp", [os.path.join("src", "interaction", "objets", "objets.cpp"),
                              os.path.join("src", "piece", "cotes.cpp")]),
+        ("test_panneau.cpp", [os.path.join("src", "interface", "panneau.cpp"),
+                              os.path.join("src", "interface", "police.cpp"),
+                              os.path.join("src", "interaction", "objets", "objets.cpp"),
+                              os.path.join("src", "piece", "cotes.cpp")]),
+        ("test_son.cpp", [os.path.join("src", "interface", "son.cpp")]),
     ]
     tout_ok = True
     for nom, sources in tests:
