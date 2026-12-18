@@ -33,6 +33,9 @@ if [ "$CFG" = "Release" ]; then OPT="-O2 -DNDEBUG"; else OPT="-O0 -g"; fi
 
 SOURCES=("$RACINE/src/piece/salle.cpp" "$RACINE/src/piece/cotes.cpp"
          "$RACINE/src/interaction/deplacement/deplacement.cpp" "$RACINE/src/interaction/objets/objets.cpp"
+         "$RACINE/src/interface/police.cpp" "$RACINE/src/interface/panneau.cpp"
+         "$RACINE/src/interface/panneau_moteur.cpp" "$RACINE/src/interface/son.cpp"
+         "$RACINE/src/interface/son_moteur.cpp"
          "$NKXR/NKXR/NkXrSession.cpp" "$NKXR/NKXR/NkXrConfigEnv.cpp"
          "$NKXR/NKXR/Backend/NkXrSimulatorBackend.cpp" "$NKXR/NKXR/Backend/NkXrOpenXRBackend.cpp")
 MODULES="NKRenderer NKAudio NKRHI NKMedia NKWindow NKImage NKSerialization NKEvent NKSL NKAnima NKStream \

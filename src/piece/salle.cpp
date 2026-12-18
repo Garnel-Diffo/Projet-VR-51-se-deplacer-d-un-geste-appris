@@ -29,7 +29,13 @@
 //       les déplacements bruts de la souris comme le fera la manette virtuelle, s'envoie lui-même
 //       40 petits déplacements connus (seulement si sa fenêtre est au premier plan), puis compare
 //       ce qui a été envoyé, ce que l'application a reçu et ce que la tête du simulateur a tourné.
-//   --sans-objets : la salle vide (le programme du jalon S1).
+//   salle son <journal.txt> [--depot D] [--piece DOSSIER] [--source NOM]
+//       le son placé, sans fenêtre ni haut-parleur : le moteur audio du kit rend le mélange dans un tampon,
+//       le programme déplace l'auditeur autour de la source de sons.csv et compare les niveaux gauche et
+//       droit qu'il mesure à ceux que prévoit le modèle de src/interface/son.hpp.
+//   --sans-objets : la salle vide (le programme du jalon S1, sans panneaux).
+//   --sans-panneaux : les objets, mais pas les panneaux de texte (panneaux.csv).
+//   --sans-son : pas de son placé (sons.csv) pendant `jouer`.
 //
 // Le rendu reprend la démarche du programme de mesure du chapitre 12 du cours (session, chaînes
 // d'images, minutage GPU avec Flush après la fermeture du minuteur).
@@ -66,6 +72,8 @@
 
 #include "interaction/deplacement/deplacement.hpp"
 #include "interaction/objets/objets.hpp"
+#include "interface/panneau_moteur.hpp"
+#include "interface/son_moteur.hpp"
 #include "piece/cotes.hpp"
 #include "piece/fichier.hpp"
 
@@ -101,6 +109,9 @@ struct Reglages {
     std::string depot = ".";
     std::string piece = kPieceMesuree;   // le dossier de la pièce, relatif au dépôt (--piece)
     bool sansObjets = false;
+    bool sansPanneaux = false;
+    bool sansSon = false;
+    std::string source;        // son : la source mesurée (la première de sons.csv par défaut)
     float ipd = 0.063f;        // écart interpupillaire demandé, en mètres
     float yeux = 1.60f;        // hauteur des yeux, en mètres
     float tangage = -20.f;     // inclinaison du regard des captures, en degrés (négatif : vers le bas)
@@ -143,6 +154,8 @@ struct Piece {
     vr51::Cotes cotes;
     std::vector<vr51::ElementMural> murs;   // porte, fenêtres, tableau (murs.csv, facultatif)
     std::vector<vr51::Objet> objets;
+    std::vector<vr51::Panneau> panneaux;   // panneaux.csv, facultatif
+    std::vector<vr51::Source> sons;        // sons.csv, facultatif
 };
 
 bool ChargeLaPiece(const Reglages &g, Piece &p) {
@@ -167,6 +180,33 @@ bool ChargeLaPiece(const Reglages &g, Piece &p) {
         }
         std::fprintf(stderr, "[Salle] %zu elements sur les murs\n", p.murs.size());
     }
+    p.panneaux.clear();
+    p.sons.clear();
+    bool trouve = false;
+    if (!g.sansObjets && !g.sansPanneaux) {
+        if (!vr51::LirePanneaux(Chemin(g, dossier + "panneaux.csv"), p.cotes, p.panneaux, trouve, erreur)) {
+            std::fprintf(stderr, "[Salle] panneaux inutilisables : %s\n", erreur.c_str());
+            return false;
+        }
+        if (trouve) std::fprintf(stderr, "[Salle] %zu panneaux de texte\n", p.panneaux.size());
+        for (const vr51::Panneau &pn : p.panneaux) {
+            vr51::Mise mise;
+            vr51::MettreEnPage(pn, mise, erreur);
+            const std::string cache = vr51::ElementMuralTraverse(pn, mise, p.cotes, p.murs);
+            if (!cache.empty()) {
+                std::fprintf(stderr, "[Salle] le panneau « %s » traverse l'element mural « %s » : l'avancer dans panneaux.csv\n",
+                             pn.nom.c_str(), cache.c_str());
+                return false;
+            }
+        }
+    }
+    if (!g.sansSon) {
+        if (!vr51::LireSons(Chemin(g, dossier + "sons.csv"), p.cotes, p.sons, trouve, erreur)) {
+            std::fprintf(stderr, "[Salle] sons inutilisables : %s\n", erreur.c_str());
+            return false;
+        }
+        if (trouve) std::fprintf(stderr, "[Salle] %zu sources de son\n", p.sons.size());
+    }
     if (g.sansObjets) return true;
     std::string texte;
     std::vector<vr51::FicheObjet> fiches;
@@ -188,6 +228,16 @@ bool ChargeLaPiece(const Reglages &g, Piece &p) {
         return false;
     }
     std::fprintf(stderr, "[Salle] %zu objets dans le catalogue, disposition vérifiée\n", p.objets.size());
+    for (const vr51::Panneau &pn : p.panneaux) {
+        vr51::Mise mise;
+        vr51::MettreEnPage(pn, mise, erreur);
+        const std::string traverse = vr51::ObjetTraverse(pn, mise, p.objets);
+        if (!traverse.empty()) {
+            std::fprintf(stderr, "[Salle] le panneau « %s » traverse l'objet « %s » : le déplacer dans panneaux.csv\n",
+                         pn.nom.c_str(), traverse.c_str());
+            return false;
+        }
+    }
     return true;
 }
 
@@ -283,6 +333,7 @@ struct Rendu {
     NkOffscreenTarget *cibles[2] = {nullptr, nullptr};
     NkICommandBuffer *commandes[2] = {nullptr, nullptr};   // un tampon par œil, voir RendLesYeux
     std::vector<NkMeshHandle> modeles;   // un par objet du catalogue
+    std::vector<vr51::PanneauPret> panneaux;   // le texte de chaque panneau, un maillage chacun
     uint32 largeur = 0;            // d'un œil
     uint32 hauteur = 0;
     bool fenetre = false;
@@ -616,6 +667,7 @@ void DessineLaScene(NkRenderer *renderer, NkICommandBuffer *cmd, const Oeil &oei
     r3d->BeginScene(sctx);
     DessineLaSalle(r3d, meshes, p.cotes, p.murs);
     DessineLesObjets(r3d, r, p, main);
+    vr51::DessinerLesPanneaux(r3d, meshes, r.panneaux);
     DessineLeRayon(r3d, meshes, main);
     if (auto *graph = renderer->GetRenderGraph()) graph->Execute(cmd);
 }
@@ -709,6 +761,13 @@ bool Ouvre(Ouvert &o, const Reglages &g, const Piece &p, NkWindow *fenetre, bool
         return false;
     }
     if (!ChargeLesModeles(o.rendu, g, p)) return false;
+    {
+        std::string erreur;
+        if (!vr51::PreparerLesPanneaux(o.rendu.scene->GetMeshSystem(), p.panneaux, o.rendu.panneaux, erreur)) {
+            std::fprintf(stderr, "[Salle] %s\n", erreur.c_str());
+            return false;
+        }
+    }
     std::fprintf(stderr, "[Salle] %u x %u par oeil, ipd demande %.4f m\n", largeur, hauteur, double(g.ipd));
     return true;
 }
@@ -837,6 +896,25 @@ int Capturer(const char *chemin, const Reglages &g, const Piece &p) {
                          vr51::Degres(double(y.fov.angleRight)), vr51::Degres(double(y.fov.angleUp)),
                          vr51::Degres(double(y.fov.angleDown)));
         }
+        // Les panneaux : de quoi relire le texte dans la capture (outils/mesurer_panneau.py), et ce que la
+        // distance permet de lire d'après le calcul de src/interface/panneau.hpp (œil gauche).
+        vr51::DecrireLesPanneaux(stderr, o.rendu.panneaux);
+        const Oeil &y = yeux[0];
+        const double focale = double(o.rendu.largeur) / double(std::tan(y.fov.angleRight) - std::tan(y.fov.angleLeft));
+        for (const vr51::PanneauPret &pr : o.rendu.panneaux) {
+            const vr51::Vec3 centre{pr.panneau.x, pr.panneau.y, pr.panneau.z};
+            const double profondeur = vr51::Produit(centre - y.position, y.avant);
+            if (profondeur <= 0.0) {
+                std::fprintf(stderr, "[Salle] lisibilite %s : derriere la camera\n", pr.panneau.nom.c_str());
+                continue;
+            }
+            std::fprintf(stderr,
+                         "[Salle] lisibilite %s : profondeur %.3f m, focale %.2f pixels, cellule %.3f pixels (critere %.1f), "
+                         "portee %.2f m, lettre minimale a cette profondeur %.3f m (lettre du panneau %.3f m)\n",
+                         pr.panneau.nom.c_str(), profondeur, focale, vr51::TaillePixels(pr.mise.cellule, profondeur, focale),
+                         vr51::kCellulePixelsMin, vr51::ProfondeurMaxLisible(pr.mise.cellule, focale),
+                         vr51::HauteurLettreMinimale(profondeur, focale), pr.panneau.hauteurLettre);
+        }
     }
     std::fprintf(stderr, "[Salle] capture %s : %s\n", chemin, ecrite ? "ecrite" : "ECHEC");
     Ferme(o);
@@ -963,6 +1041,18 @@ int Jouer(const Reglages &g, Piece &p) {
     std::vector<uint8> pg, pd;
     bool enMarche = true;
     int trame = 0;
+    // Le son placé : une voix en boucle par source de sons.csv, dont l'auditeur suit la tête à chaque image.
+    vr51::SonPlace son;
+    if (!p.sons.empty()) {
+        std::string erreurSon;
+        if (son.Ouvrir(false, erreurSon) && son.Demarrer(p.sons, erreurSon)) {
+            std::fprintf(stderr, "[Salle] son : %zu source(s), pilote %s, %d Hz\n", p.sons.size(), son.NomDuPilote(),
+                         son.FrequenceEchantillonnage());
+        } else {
+            std::fprintf(stderr, "[Salle] son : %s (la salle se joue sans son)\n", erreurSon.c_str());
+            son.Fermer();
+        }
+    }
     std::fprintf(stderr, "[Salle] souris : regarder ; fleches : avancer, reculer, tourner de 30 degres ; clic droit tenu :\n"
                          "        saisir et deplacer ; J et L : pivoter l'objet tenu ; Echap ou fermer la fenetre : quitter\n");
     while (enMarche && fenetre.IsOpen()) {
@@ -1010,6 +1100,13 @@ int Jouer(const Reglages &g, Piece &p) {
                 std::fprintf(stderr, "[Salle] tourne de %+.0f degres\n", sens * reglages.pasRotationDeg);
             }
             sensAvant = sens;
+
+            // L'auditeur : la tête, dans la pièce, avec son regard (après le déplacement de cette image).
+            if (son.EstOuvert()) {
+                son.PlacerAuditeur(vr51::VersLaPiece(corps, tete),
+                                   vr51::DirectionVersLaPiece(corps, V(NkXrForward(v.stage[0].orientation))),
+                                   vr51::DirectionVersLaPiece(corps, V(NkXrUp(v.stage[0].orientation))));
+            }
 
             // La main : sa pose de visée, du STAGE vers la pièce.
             NkXrPose visee;
@@ -1059,6 +1156,7 @@ int Jouer(const Reglages &g, Piece &p) {
         if (g.trames > 0 && trame >= g.trames) enMarche = false;
     }
     if (manipulation.Tenu() >= 0) DitLeRelache(p, manipulation.Relacher(p.objets), nullptr);
+    son.Fermer();
     std::fprintf(stderr, "[Salle] fin apres %d trames\n", trame);
     Ferme(o);
     return 0;
@@ -1410,6 +1508,146 @@ int Scenario(const char *cheminJournal, const Reglages &g, Piece &p) {
     return (possible && demandes > 0 && poses == demandes) ? 0 : 1;
 }
 
+// ------------------------------------------------------------------------------------------------
+// Le son placé, mesuré sans haut-parleur. Le moteur audio du kit rend le mélange d'une source dans un
+// tampon (sortie nulle, RenderToBuffer) ; le programme déplace l'auditeur autour d'elle et compare, pour
+// chaque position, les niveaux gauche et droit mesurés à ceux que prévoit le modèle (son.hpp).
+// Le modèle est écrit à part, avant la mesure : un écart est un constat sur l'un des deux, pas un réglage.
+// ------------------------------------------------------------------------------------------------
+
+struct PoseSon {
+    const char *famille;
+    vr51::Vec3 position;
+    double lacetDeg;
+};
+
+int Son(const char *chemin, const Reglages &g, const Piece &p) {
+    if (p.sons.empty()) {
+        std::fprintf(stderr, "[Salle] aucun son dans cette piece : sons.csv est absent de %s\n", g.piece.c_str());
+        return 2;
+    }
+    const vr51::Source *choisie = &p.sons[0];
+    if (!g.source.empty()) {
+        choisie = nullptr;
+        for (const vr51::Source &s : p.sons) {
+            if (s.nom == g.source) choisie = &s;
+        }
+        if (choisie == nullptr) {
+            std::fprintf(stderr, "[Salle] la source « %s » n'est pas dans sons.csv\n", g.source.c_str());
+            return 2;
+        }
+    }
+    const vr51::Source src = *choisie;
+    std::FILE *f = vr51::Ouvrir(chemin, "wb");
+    if (f == nullptr) {
+        std::fprintf(stderr, "[Salle] journal illisible : %s\n", chemin);
+        return 1;
+    }
+    vr51::SonPlace son;
+    std::string erreur;
+    if (!son.Ouvrir(true, erreur) || !son.Demarrer({src}, erreur)) {
+        std::fprintf(stderr, "[Salle] son : %s\n", erreur.c_str());
+        std::fclose(f);
+        return 1;
+    }
+    Journal(f, "moteur audio : pilote %s, %d Hz, rendu hors ligne\n", son.NomDuPilote(), son.FrequenceEchantillonnage());
+    Journal(f, "source %s en (x %.3f, y %.3f, z %.3f) : ton %.1f Hz, rythme %.1f par seconde, volume %.2f, distances %.2f a %.2f m\n",
+            src.nom.c_str(), src.x, src.y, src.z, src.frequence, src.rythme, src.volume, src.distanceMin, src.distanceMax);
+
+    // Les positions de l'auditeur, toutes à la hauteur des yeux. Famille 1 : face à la source, de plus en
+    // plus loin (jusqu'au-delà de la distance maximale). Famille 2 : à 2 m, le regard tourné de tous les
+    // côtés. Famille 3 : à 2 m, en tournant autour de la source sans changer de regard.
+    const double yeux = double(g.yeux);
+    const vr51::Vec3 pied{src.x, yeux, src.z};
+    std::vector<PoseSon> poses;
+    const double distances[] = {0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0};
+    for (double d : distances) poses.push_back({"distance", pied + vr51::Vec3{0.0, 0.0, d}, 0.0});
+    poses.push_back({"distance", pied + vr51::Vec3{0.0, 0.0, src.distanceMax + 1.0}, 0.0});
+    const double lacets[] = {-150.0, -120.0, -90.0, -45.0, 0.0, 45.0, 90.0, 120.0, 150.0};
+    for (double l : lacets) poses.push_back({"regard", pied + vr51::Vec3{0.0, 0.0, 2.0}, l});
+    const double tours[] = {-135.0, -90.0, -45.0, 45.0, 90.0, 135.0};
+    for (double t : tours) {
+        poses.push_back({"autour", pied + vr51::Vec3{2.0 * std::sin(vr51::Radians(t)), 0.0, 2.0 * std::cos(vr51::Radians(t))}, 0.0});
+    }
+
+    // La référence : face à la source, à 2 m. Le niveau absolu du moteur dépend de choses que le modèle ne
+    // connaît pas (le volume de la voix, l'amplitude du ton) : on le ramène à ce niveau-là.
+    double rg = 0.0, rd = 0.0;
+    std::vector<double> fenetres;
+    son.PlacerAuditeur(pied + vr51::Vec3{0.0, 0.0, 2.0}, {0.0, 0.0, -1.0}, {0.0, 1.0, 0.0});
+    if (!son.Mesurer(rg, rd, &fenetres)) {
+        Journal(f, "ECHEC : le moteur n'a rien rendu\n");
+        son.Fermer();
+        std::fclose(f);
+        return 1;
+    }
+    const vr51::Niveaux refAttendu = vr51::NiveauxAttendus(pied + vr51::Vec3{0.0, 0.0, 2.0}, 0.0, src);
+    const double echelle = std::sqrt(rg * rg + rd * rd) / vr51::NiveauGlobal(refAttendu);
+    double fmin = 1e30, fmax = 0.0;
+    for (double w : fenetres) {
+        fmin = std::min(fmin, w);
+        fmax = std::max(fmax, w);
+    }
+    Journal(f, "reference (a 2 m, face a la source) : gauche %.5f, droite %.5f ; echelle moteur/modele %.5f\n", rg, rd, echelle);
+    Journal(f, "pulsation : sur %zu fenetres de 50 ms, niveau de %.5f a %.5f (%s)\n", fenetres.size(), fmin, fmax,
+            src.rythme > 0.0 ? (fmax > 0.0 && fmin < 0.5 * fmax ? "le son pulse" : "LE SON NE PULSE PAS") : "son continu");
+    // Deux mesures de la même position : la répétabilité de la mesure elle-même.
+    double rg2 = 0.0, rd2 = 0.0;
+    son.Mesurer(rg2, rd2);
+    Journal(f, "repetabilite : deuxieme mesure de la reference, gauche %.5f, droite %.5f (ecart %.3f %%)\n", rg2, rd2,
+            100.0 * std::fabs(std::sqrt(rg2 * rg2 + rd2 * rd2) - std::sqrt(rg * rg + rd * rd)) / std::sqrt(rg * rg + rd * rd));
+
+    Journal(f, "%-9s %7s %8s  %9s %9s  %9s %9s  %8s %8s\n", "famille", "dist m", "azim deg", "att. G", "att. D", "mes. G",
+            "mes. D", "niveau %", "angle deg");
+    double pireNiveau = 0.0, pireAngle = 0.0;
+    int silencesOk = 0, silences = 0;
+    int cotesJustes = 0, cotes = 0;
+    double dernierNiveau = 1e30;   // le niveau de la distance précédente (famille « distance »)
+    bool decroit = true;
+    for (const PoseSon &q : poses) {
+        const vr51::Vec3 avant{-std::sin(vr51::Radians(q.lacetDeg)), 0.0, -std::cos(vr51::Radians(q.lacetDeg))};
+        son.PlacerAuditeur(q.position, avant, {0.0, 1.0, 0.0});
+        double mg = 0.0, md = 0.0;
+        if (!son.Mesurer(mg, md)) continue;
+        const vr51::Niveaux att = vr51::NiveauxAttendus(q.position, q.lacetDeg, src);
+        const double ag = att.gauche * echelle, ad = att.droite * echelle;
+        const double distance = vr51::Longueur(vr51::Vec3{src.x, src.y, src.z} - q.position);
+        const double azimut = vr51::Azimut(q.position, q.lacetDeg, {src.x, src.y, src.z});
+        const double glob = std::sqrt(mg * mg + md * md), globAtt = std::sqrt(ag * ag + ad * ad);
+        char niveau[24] = "-", angle[24] = "-";
+        if (globAtt > 0.0) {
+            const double e = 100.0 * (glob / globAtt - 1.0);
+            std::snprintf(niveau, sizeof niveau, "%+.1f", e);
+            pireNiveau = std::max(pireNiveau, std::fabs(e));
+            const double a = vr51::Degres(std::atan2(md, mg)) - vr51::Degres(std::atan2(ad, ag));
+            std::snprintf(angle, sizeof angle, "%+.1f", a);
+            pireAngle = std::max(pireAngle, std::fabs(a));
+        } else {
+            ++silences;
+            if (glob < 0.002 * echelle) ++silencesOk;
+        }
+        // Le côté : quand le modèle met le son plus d'un côté que de l'autre, le moteur le met-il du même côté ?
+        if (globAtt > 0.0 && std::fabs(ad - ag) > 0.05 * globAtt) {
+            ++cotes;
+            if ((md - mg) * (ad - ag) > 0.0) ++cotesJustes;
+        }
+        // La distance : le niveau ne doit jamais remonter quand on s'éloigne (famille « distance »).
+        if (std::strcmp(q.famille, "distance") == 0) {
+            if (glob > dernierNiveau * 1.001) decroit = false;
+            dernierNiveau = glob;
+        }
+        Journal(f, "%-9s %7.2f %8.1f  %9.5f %9.5f  %9.5f %9.5f  %8s %8s\n", q.famille, distance, azimut, ag, ad, mg, md, niveau,
+                angle);
+    }
+    Journal(f, "cote juste : %d positions sur %d ; niveau qui ne remonte jamais quand on s'eloigne : %s ; "
+               "silence au-dela de la distance maximale : %d sur %d\n",
+            cotesJustes, cotes, decroit ? "oui" : "NON", silencesOk, silences);
+    Journal(f, "pire ecart de niveau %.1f %% ; pire ecart d'angle gauche/droite %.1f degres\n", pireNiveau, pireAngle);
+    son.Fermer();
+    std::fclose(f);
+    return 0;
+}
+
 bool LireDepart(const std::string &texte, Reglages &g) {
     double x = 0, z = 0, l = 0;
     if (std::sscanf(texte.c_str(), "%lf,%lf,%lf", &x, &z, &l) != 3) return false;
@@ -1441,6 +1679,9 @@ int nkmain(const NkEntryState &state) {
         if (a == "--depot" && suite) g.depot = args[++i];
         else if (a == "--piece" && suite) g.piece = args[++i];
         else if (a == "--sans-objets") g.sansObjets = true;
+        else if (a == "--sans-panneaux") g.sansPanneaux = true;
+        else if (a == "--sans-son") g.sansSon = true;
+        else if (a == "--source" && suite) g.source = args[++i];
         else if (a == "--ipd" && suite) g.ipd = float(std::atof(args[++i].c_str()));
         else if (a == "--yeux" && suite) g.yeux = float(std::atof(args[++i].c_str()));
         else if (a == "--tangage" && suite) g.tangage = float(std::atof(args[++i].c_str()));
@@ -1463,7 +1704,7 @@ int nkmain(const NkEntryState &state) {
     }
     if (!bon || g.echelle < 100 || g.echelle > 2000 || g.cadence < 1 || g.trames < 0 || g.ipd <= 0.f || g.ipd > 0.2f ||
         g.fenetreL < 320 || g.fenetreH < 240) {
-        std::fprintf(stderr, "usage : voir l'en-tete de src/piece/salle.cpp (modes : jouer, souris, capturer, releve, scenario)\n");
+        std::fprintf(stderr, "usage : voir l'en-tete de src/piece/salle.cpp (modes : jouer, souris, capturer, releve, scenario, son)\n");
         return 2;
     }
     Piece p;
@@ -1472,6 +1713,7 @@ int nkmain(const NkEntryState &state) {
     if (mode == "souris") return VerifierLaSouris(g, p);
     if (mode == "capturer") return Capturer(args[2].c_str(), g, p);
     if (mode == "releve") return Relever(args[2].c_str(), g, p);
+    if (mode == "son") return Son(args[2].c_str(), g, p);
     if (mode == "scenario") {
         if (g.sansObjets) {
             std::fprintf(stderr, "[Salle] le scenario a besoin des objets\n");
@@ -1479,6 +1721,6 @@ int nkmain(const NkEntryState &state) {
         }
         return Scenario(args[2].c_str(), g, p);
     }
-    std::fprintf(stderr, "usage : voir l'en-tete de src/piece/salle.cpp (modes : jouer, souris, capturer, releve, scenario)\n");
+    std::fprintf(stderr, "usage : voir l'en-tete de src/piece/salle.cpp (modes : jouer, souris, capturer, releve, scenario, son)\n");
     return 2;
 }
