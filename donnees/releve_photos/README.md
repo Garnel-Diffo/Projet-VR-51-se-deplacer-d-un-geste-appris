@@ -51,10 +51,17 @@ mur qui est à gauche quand on entre.
 - la longueur (compter les carreaux le long du mur des fenêtres : longueur = nombre x 0,30 m) ;
 - le nombre de postes le long de chaque mur, et au fond ;
 - le tableau blanc, le bureau de l'animateur, le climatiseur sur pied, la troisième fenêtre et le
-  climatiseur du mur de la porte, qui ne viennent d'aucune mesure.
+  climatiseur du mur de la porte, qui ne viennent d'aucune mesure ;
+- **les panneaux et la balise sonore** (S3) : `panneaux.csv` et `sons.csv`. Le panneau `etat` est à 8 cm du
+  tableau blanc (estimé), le panneau `commandes` sur le mur de droite après le pilastre (estimé aussi),
+  la balise sur le tableau. Aucune de ces positions n'est une mesure ; elles suivent le tableau et le
+  mur quand on les corrige (le programme refuse un panneau qui traverse un objet ou un élément mural).
 
 ## Passer au mètre ruban
 
 Recopier les cotes mesurées dans `donnees/piece/cotes.csv`, puis les éléments des murs, les objets et
 leur disposition, avec les mêmes colonnes qu'ici ; relancer
-`python outils/modeler_objets.py` pour les modèles.
+`python outils/modeler_objets.py` pour les modèles. Reposer ensuite les panneaux et la balise
+(`panneaux.csv` et `sons.csv`, colonnes décrites dans `src/interface/README.md`) contre le vrai tableau
+et le vrai mur, puis vérifier leur lisibilité depuis l'endroit où se tient la personne
+(`outils/mesurer_panneau.py`).

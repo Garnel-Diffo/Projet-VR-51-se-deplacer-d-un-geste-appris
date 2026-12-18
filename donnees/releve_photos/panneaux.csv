@@ -1,0 +1,10 @@
+nom,x_m,y_m,z_m,lacet_deg,largeur_m,hauteur_lettre_m,alignement,fond,encre,texte
+# ESTIMATION d'apres des photos de la salle : PAS un releve au metre ruban
+# (voir donnees/releve_photos/README.md). Colonnes : voir src/interface/panneau.hpp.
+# Les commandes de cette version, sur le mur de droite, au-dessus des bureaux, apres le pilastre : on se
+# tourne vers la droite pour les lire (lacet -90 : la personne qui les lit regarde vers +x). Elles ne sont
+# pas dans l'allee : un panneau flottant devant le tableau le cacherait, et on le traverserait en marchant.
+commandes,7.22,1.90,-4.00,-90,2.6,0.12,gauche,#10151c,#fafafa,COMMANDES||↑ ↓ : AVANCER, RECULER|← → : TOURNER DE 30°|CLIC DROIT TENU : SAISIR|J ET L : FAIRE PIVOTER|RELÂCHER : POSER
+# Sur le tableau blanc du mur du fond (estime lui aussi) : lisible a partir de quelques metres seulement.
+# Il est a 8 cm du mur : le tableau et son cadre sortent de 5,5 cm (voir ElementMuralTraverse).
+etat,3.65,1.90,-9.92,0,2.4,0.17,centre,#10151c,#fafafa,SALLE ESTIMÉE|D'APRÈS PHOTOS|PAS ENCORE|MESURÉE

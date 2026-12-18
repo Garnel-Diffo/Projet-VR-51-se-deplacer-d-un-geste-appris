@@ -1,0 +1,5 @@
+nom,x_m,y_m,z_m,frequence_hz,volume,distance_min_m,distance_max_m,rythme_hz
+# MAQUETTE : POSITIONS ESTIMEES, PAS DES MESURES. Voir src/interface/son.hpp pour les colonnes.
+# La balise du tableau : un ton de 440 Hz qui pulse 2 fois par seconde, audible dans toute la salle,
+# plus fort quand on s'en approche. Elle prefigure les quatre reperes de l'etude (jalon S5).
+balise,3.00,1.70,-5.90,440,0.8,1.0,12.0,2

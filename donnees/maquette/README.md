@@ -87,6 +87,10 @@ Une quinzaine de minutes avec un mètre ruban suffit pour les cotes et les meubl
 4. `python outils/modeler_objets.py` fabrique les modèles, puis `salle jouer` sans `--piece` les
    charge. Le programme refuse une disposition impossible et dit quel objet.
 5. Remplir `docs/PIECE.md` avec qui a mesuré et quand, et les photos (dans la release).
+6. Reposer les panneaux de texte et la balise sonore (`donnees/piece/panneaux.csv` et `sons.csv`, mêmes
+   colonnes qu'ici, voir `src/interface/README.md`) d'après le vrai tableau et les vrais murs, puis
+   vérifier leur lisibilité depuis la place de la personne (`outils/mesurer_panneau.py`). Ceux de la
+   maquette (`panneaux.csv`, `sons.csv`) sont des positions estimées, comme le reste du dossier.
 
 ## Modifier la maquette
 
