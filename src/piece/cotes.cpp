@@ -5,55 +5,13 @@
 // DECISIONS.md : le cadre demande les types du moteur là où il a l'équivalent).
 #include "piece/cotes.hpp"
 #include "piece/fichier.hpp"
+#include "piece/lecture.hpp"
 
 #include <cmath>
 #include <cstdlib>
 #include <sstream>
 
 namespace vr51 {
-
-namespace {
-
-std::string Rogner(const std::string &s) {
-    size_t a = 0;
-    size_t b = s.size();
-    while (a < b && (s[a] == ' ' || s[a] == '\t' || s[a] == '\r')) ++a;
-    while (b > a && (s[b - 1] == ' ' || s[b - 1] == '\t' || s[b - 1] == '\r')) --b;
-    return s.substr(a, b - a);
-}
-
-// Lit un nombre décimal avec le point ; refuse tout caractère en trop (« 6,00 », « 6m »).
-bool LireNombre(const std::string &texte, double &valeur) {
-    if (texte.empty()) return false;
-    char *fin = nullptr;
-    valeur = std::strtod(texte.c_str(), &fin);
-    return fin != nullptr && *fin == '\0';
-}
-
-int Hexa(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
-
-// « #rrggbb » vers trois canaux de 0 à 1.
-bool LireCouleur(const std::string &texte, double &r, double &v, double &b) {
-    if (texte.size() != 7 || texte[0] != '#') return false;
-    double canaux[3];
-    for (int i = 0; i < 3; ++i) {
-        const int fort = Hexa(texte[1 + 2 * i]);
-        const int faible = Hexa(texte[2 + 2 * i]);
-        if (fort < 0 || faible < 0) return false;
-        canaux[i] = double(fort * 16 + faible) / 255.0;
-    }
-    r = canaux[0];
-    v = canaux[1];
-    b = canaux[2];
-    return true;
-}
-
-}  // namespace
 
 bool ParserCotes(const std::string &texte, Cotes &cotes, std::string &erreur) {
     cotes = Cotes{};
