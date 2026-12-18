@@ -1,0 +1,38 @@
+### capture et_z0.35 (depuis 3.65,-0.35,0)
+capture et_z0.35.png : 1280 x 720, 640 x 720 par œil ; seuil 128
+œil gauche h07 : cellule 0.58 x 0.62 px ; 754/754 cellules dans l'image ; retrouvées 76.0 % (allumées 62.2 %, éteintes 82.1 %) ; luminance allumées 165, éteintes 64
+           cadre du texte : prévu (198.6, 146.3) - (216.4, 161.8) ; mesuré (195, 143) - (220, 165) ; écarts gauche/haut/droite/bas -3.6 -3.3 +3.6 +3.2 px
+œil gauche h09 : cellule 0.74 x 0.80 px ; 754/754 cellules dans l'image ; retrouvées 85.7 % (allumées 83.3 %, éteintes 86.8 %) ; luminance allumées 214, éteintes 54
+           cadre du texte : prévu (263.0, 143.9) - (285.1, 164.0) ; mesuré (259, 140) - (289, 167) ; écarts gauche/haut/droite/bas -4.0 -3.9 +3.9 +3.0 px
+œil gauche h11 : cellule 0.91 x 0.98 px ; 754/754 cellules dans l'image ; retrouvées 97.2 % (allumées 97.4 %, éteintes 97.1 %) ; luminance allumées 248, éteintes 30
+           cadre du texte : prévu (327.4, 141.6) - (354.1, 166.1) ; mesuré (324, 138) - (358, 170) ; écarts gauche/haut/droite/bas -3.4 -3.6 +3.9 +3.9 px
+œil gauche h14 : cellule 1.16 x 1.25 px ; 754/754 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 255, éteintes 23
+           cadre du texte : prévu (391.2, 138.0) - (426.4, 169.2) ; mesuré (388, 135) - (426, 169) ; écarts gauche/haut/droite/bas -3.2 -3.0 -0.4 -0.2 px
+œil gauche h18 : cellule 1.49 x 1.61 px ; 754/754 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 255, éteintes 23
+           cadre du texte : prévu (454.8, 133.3) - (501.9, 173.4) ; mesuré (451, 130) - (502, 173) ; écarts gauche/haut/droite/bas -3.8 -3.3 +0.1 -0.4 px
+
+### capture et_z3.0 (depuis 3.65,-3.0,0)
+capture et_z3.0.png : 1280 x 720, 640 x 720 par œil ; seuil 128
+œil gauche h07 : cellule 0.80 x 0.87 px ; 754/754 cellules dans l'image ; retrouvées 90.3 % (allumées 83.7 %, éteintes 93.3 %) ; luminance allumées 213, éteintes 39
+           cadre du texte : prévu (151.1, 135.8) - (176.3, 157.6) ; mesuré (148, 132) - (180, 161) ; écarts gauche/haut/droite/bas -3.1 -3.8 +3.7 +3.4 px
+œil gauche h09 : cellule 1.03 x 1.12 px ; 754/754 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 252, éteintes 23
+           cadre du texte : prévu (240.6, 132.6) - (271.6, 160.5) ; mesuré (237, 133) - (272, 164) ; écarts gauche/haut/droite/bas -3.6 +0.4 +0.4 +3.5 px
+œil gauche h11 : cellule 1.26 x 1.36 px ; 754/754 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 254, éteintes 23
+           cadre du texte : prévu (330.2, 129.3) - (367.5, 163.4) ; mesuré (330, 129) - (367, 163) ; écarts gauche/haut/droite/bas -0.2 -0.3 -0.5 -0.4 px
+œil gauche h14 : cellule 1.61 x 1.74 px ; 754/754 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 255, éteintes 23
+           cadre du texte : prévu (418.5, 124.3) - (468.5, 167.8) ; mesuré (415, 121) - (468, 168) ; écarts gauche/haut/droite/bas -3.5 -3.3 -0.5 +0.2 px
+œil gauche h18 : cellule 2.07 x 2.25 px ; 754/754 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 255, éteintes 23
+           cadre du texte : prévu (506.5, 117.6) - (574.0, 173.6) ; mesuré (503, 114) - (574, 174) ; écarts gauche/haut/droite/bas -3.5 -3.6 -0.0 +0.4 px
+
+### capture et_z6.0 (depuis 3.65,-6.0,0)
+capture et_z6.0.png : 1280 x 720, 640 x 720 par œil ; seuil 128
+œil gauche h07 : cellule 1.44 x 1.59 px ; 754/754 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 247, éteintes 23
+           cadre du texte : prévu (16.4, 106.3) - (64.3, 145.7) ; mesuré (13, 106) - (64, 149) ; écarts gauche/haut/droite/bas -3.4 -0.3 -0.3 +3.3 px
+œil gauche h09 : cellule 1.85 x 2.02 px ; 754/754 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 250, éteintes 23
+           cadre du texte : prévu (177.1, 100.3) - (233.9, 150.9) ; mesuré (174, 100) - (234, 154) ; écarts gauche/haut/droite/bas -3.1 -0.3 +0.1 +3.1 px
+œil gauche h11 : cellule 2.26 x 2.47 px ; 754/754 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 254, éteintes 23
+           cadre du texte : prévu (338.2, 94.2) - (405.6, 156.1) ; mesuré (338, 94) - (406, 156) ; écarts gauche/haut/droite/bas -0.2 -0.2 +0.4 -0.1 px
+œil gauche h14 : cellule 2.87 x 3.16 px ; 754/754 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 255, éteintes 23
+           cadre du texte : prévu (494.4, 85.1) - (588.4, 163.9) ; mesuré (491, 82) - (588, 164) ; écarts gauche/haut/droite/bas -3.4 -3.1 -0.4 +0.1 px
+œil gauche h18 : hors de l'image
+

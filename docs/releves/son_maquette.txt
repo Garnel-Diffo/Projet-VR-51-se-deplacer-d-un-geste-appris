@@ -1,0 +1,32 @@
+moteur audio : pilote Null, 48000 Hz, rendu hors ligne
+source balise en (x 3.000, y 1.700, z -5.900) : ton 440.0 Hz, rythme 2.0 par seconde, volume 0.80, distances 1.00 a 12.00 m
+reference (a 2 m, face a la source) : gauche 0.18000, droite 0.18000 ; echelle moteur/modele 0.50974
+pulsation : sur 20 fenetres de 50 ms, niveau de 0.00575 a 0.40726 (le son pulse)
+repetabilite : deuxieme mesure de la reference, gauche 0.18028, droite 0.18028 (ecart 0.157 %)
+famille    dist m azim deg     att. G    att. D     mes. G    mes. D  niveau % angle deg
+distance     0.51      0.0    0.36044   0.36044    0.33102   0.33102      -8.2     +0.0
+distance     1.00      0.0    0.35865   0.35865    0.33018   0.33018      -7.9     +0.0
+distance     2.00      0.0    0.18000   0.18000    0.18033   0.18033      +0.2     +0.0
+distance     3.00      0.0    0.12008   0.12008    0.12196   0.12196      +1.6     +0.0
+distance     4.00      0.0    0.09008   0.09008    0.09227   0.09227      +2.4     +0.0
+distance     6.00      0.0    0.06007   0.06007    0.06191   0.06191      +3.1     +0.0
+distance     8.00      0.0    0.04505   0.04505    0.04642   0.04642      +3.0     +0.0
+distance    12.00      0.0    0.00000   0.00000    0.00000   0.00000         -        -
+distance    13.00      0.0    0.00000   0.00000    0.00000   0.00000         -        -
+regard       2.00   -150.0    0.25455   0.00000    0.24699   0.00000      -3.0     +0.0
+regard       2.00   -120.0    0.25455   0.00000    0.24699   0.00000      -3.0     +0.0
+regard       2.00    -90.0    0.25455   0.00000    0.24707   0.00000      -2.9     +0.0
+regard       2.00    -45.0    0.23518   0.09741    0.23009   0.09961      -1.5     +0.9
+regard       2.00      0.0    0.18000   0.18000    0.18000   0.18000      +0.0     +0.0
+regard       2.00     45.0    0.09741   0.23518    0.09964   0.23017      -1.5     -0.9
+regard       2.00     90.0    0.00000   0.25455    0.00000   0.24594      -3.4     -0.0
+regard       2.00    120.0    0.00000   0.25455    0.00000   0.24752      -2.8     -0.0
+regard       2.00    150.0    0.00000   0.25455    0.00000   0.24699      -3.0     -0.0
+autour       2.00    135.0    0.00000   0.25455    0.00000   0.24699      -3.0     -0.0
+autour       2.00     90.0    0.00000   0.25455    0.00000   0.24734      -2.8     -0.0
+autour       2.00     45.0    0.09741   0.23518    0.09964   0.23017      -1.5     -0.9
+autour       2.00    -45.0    0.23518   0.09741    0.23041   0.09975      -1.4     +0.9
+autour       2.00    -90.0    0.25455   0.00000    0.24662   0.00000      -3.1     +0.0
+autour       2.00   -135.0    0.25455   0.00000    0.24704   0.00000      -3.0     +0.0
+cote juste : 14 positions sur 14 ; niveau qui ne remonte jamais quand on s'eloigne : oui ; silence au-dela de la distance maximale : 2 sur 2
+pire ecart de niveau 8.2 % ; pire ecart d'angle gauche/droite 0.9 degres
