@@ -210,3 +210,61 @@ scène ressemble à la salle, trois formes s'ajoutent à l'outil de modèles (D7
 **Limite.** Ce n'est pas un relevé : les incertitudes vont de 3 cm (hauteur des bureaux) à 1,5 m
 (longueur de la pièce). L'exigence du cadre, à 2 cm près, n'est pas remplie par ce dossier. La scène
 pleine coûte aussi plus cher à dessiner (`MESURES.md`).
+
+## S3 (14 - 20 décembre 2026)
+
+### D10. Le texte du panneau : le texte du moteur, ou notre police dessinée en carrés ? (prise le 18 décembre, A)
+
+**Problème.** Le cadre demande un panneau **lisible dans l'espace**. « Lisible » doit se vérifier : à
+quelle distance, avec quelle taille de lettre, et sur quelle image.
+
+**Options.**
+- **A. Le texte du moteur** (`NKFont`), qui dessine des lettres rasterisées dans une texture.
+- **B. Notre propre police de 5 x 7 cellules**, dont chaque cellule allumée est un carré de la scène,
+  à une taille en mètres (`src/interface/police.cpp`, `panneau.cpp`).
+
+**Choix : B.**
+
+**Raison.** Avec B, la hauteur d'une lettre est une donnée du fichier (`panneaux.csv`, en mètres) et
+le nombre de pixels qu'elle occupe se calcule : (taille / profondeur) x focale. On peut alors **prédire**
+où chaque cellule tombe dans l'image, **le mesurer** sur une capture (`outils/mesurer_panneau.py`) et
+donner une portée. Avec A, le flou et le filtrage de la texture ne sont pas à nous, et nous n'avons pas
+mesuré ce qu'ils donnent à 1 pixel par cellule. Le panneau reste un objet de la pièce à l'échelle 1,
+orienté et posé comme un autre.
+
+**Critère de lisibilité : au moins 1,5 pixel par cellule** (capitale de 10,5 pixels dans l'image d'un
+œil de 640 pixels). Mesuré le 18 décembre sur cinq tailles de lettre et trois distances : le centre de
+chaque cellule est relu à 100 % dès 1,0 pixel par cellule, 97 % à 0,9, 86 % à 0,74 (`MESURES.md`). Le
+critère laisse donc 50 % de marge sur ce que lit un programme ; il ne dit rien de la lecture d'une
+personne, à vérifier dans l'étude.
+
+**Ce que la mesure a corrigé.** (1) Notre premier panneau de commandes flottait dans l'allée : sur la
+capture il cachait le tableau et se traversait en marchant ; il est maintenant sur le mur de droite.
+(2) Le panneau posé à 5 cm du tableau de la salle estimée était à moitié caché : le tableau sort du mur
+de 5,5 cm (2 cm plus 0,5 mm par rang dans `murs.csv`, pour qu'un élément écrit après un autre passe
+devant). Le programme refuse maintenant un panneau qui traverse un élément mural.
+
+**Limite.** Capitales seulement, 5 x 7 cellules, un alphabet fini (le programme refuse un caractère
+qu'il ne sait pas dessiner). Un texte long coûte des rectangles : 454 pour le panneau de commandes.
+
+### D11. Le son placé : le moteur audio du kit, ou notre propre mélange ? (prise le 18 décembre, A)
+
+**Problème.** Le cadre demande un son placé dans la pièce. Sans casque ni personne à l'écoute, comment
+savoir qu'il est « placé » ?
+
+**Options.**
+- **A. Calculer nous-mêmes** les niveaux gauche et droite et écrire les échantillons.
+- **B. Une source 3D du moteur audio du kit** (`AudioEngine`), avec la position de l'auditeur mise à
+  jour à chaque image depuis la tête du simulateur.
+
+**Choix : B**, avec un modèle écrit à part (`src/interface/son.cpp`) pour savoir ce qu'on doit entendre.
+
+**Raison.** Le cadre demande les outils du moteur là où il a l'équivalent (voir D3). Pour ne pas
+le croire sur parole, le moteur sait rendre son mélange dans un tampon sans sortie sonore (pilote
+`Null`) : `salle son` y place l'auditeur à 24 endroits autour de la source et **compare ce que le
+moteur produit au modèle**. Résultats dans `MESURES.md` : le côté est juste, le niveau décroît avec la
+distance, le silence tombe à la distance maximale ; mais le niveau s'écarte du modèle jusqu'à 8 %.
+
+**Limite.** Le moteur ne distingue pas devant et derrière (une source derrière sonne à 90 degrés de
+côté), et personne n'a écouté la sortie réelle : la mesure porte sur le rendu en tampon du même moteur.
+Le filtre de tête (HRTF) n'a pas été essayé.

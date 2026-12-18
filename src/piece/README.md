@@ -13,6 +13,7 @@ la porte, les fenêtres et le tableau, posés à plat sur les murs ; une ligne `
 | Fichier | Rôle |
 |---------|------|
 | `cotes.hpp`, `cotes.cpp` | lit et vérifie `cotes.csv` (refuse une cote absente, nulle ou en double) et `murs.csv`, bâtit le plan de la salle (sol, plafond, quatre murs, éléments muraux). Sans le moteur, testé par `tests/cpp/test_cotes.cpp`. |
+| `lecture.hpp` | les petites fonctions de lecture des fichiers de la pièce (rogner, lire un nombre fini, une couleur `#rrggbb`, découper une ligne), partagées par `cotes.cpp`, `src/interface/panneau.cpp` et `src/interface/son.cpp`. |
 | `fichier.hpp` | ouvre un fichier dont le chemin contient des caractères non ASCII (le chemin du dépôt de A contient une apostrophe typographique : avant, rien ne s'y lisait). |
 | `salle.cpp` | le programme : session NKXR, rendu DirectX 11 des deux yeux, chargement des modèles, les modes ci-dessous. |
 
@@ -42,9 +43,12 @@ Lancer depuis le dossier qui contient `Resources/` (les nuanceurs du kit), en do
 | `salle souris` | la vérification de la décision D1 (la manette virtuelle lira la souris brute pendant que le simulateur la lit) : le programme s'envoie 40 déplacements de souris connus, seulement si sa fenêtre est au premier plan, et compare ce qui est envoyé, ce que l'application reçoit et ce que la tête tourne. Ne pas toucher la souris pendant les quelques secondes de l'essai. |
 | `salle capturer image.png` | une image sans fenêtre, œil gauche et œil droit côte à côte. `--depuis X,Z,LACET` place la tête dans la pièce, `--tangage` incline le regard (-20 degrés par défaut). Le journal (sortie d'erreur) donne la caméra de chaque œil, que lit `outils/mesurer_relief.py`. |
 | `salle releve fichier.txt` | le temps d'image, sans fenêtre : temps GPU (requêtes de minutage DirectX 11) et temps CPU de chaque trame, à une cadence imposée (`--cadence`, 4 images par seconde par défaut), médiane et 95e centile sur la sortie d'erreur. |
+| `salle son journal.txt` | le son placé, sans fenêtre ni haut-parleur : le moteur audio du kit rend le mélange dans un tampon, le programme déplace l'auditeur à 24 endroits autour de la source de `sons.csv` et compare les niveaux gauche et droite mesurés à ceux du modèle de `src/interface/son.hpp` (`--source NOM` choisit la source). Voir `src/interface/README.md` et `MESURES.md`. |
 | `salle scenario journal.txt` | le déroulé du jalon S2 sans personne : chaque objet est saisi, déplacé et posé par les mêmes fonctions que le jeu (seule la main est pilotée par le programme), puis on avance, recule, tourne et on avance 20 s contre un mur. `--sortie` écrit la disposition finale, `--avant` et `--apres` les captures, `--seuls a,b` ne saisit que les objets cités (les autres restent des obstacles). |
 
-`--sans-objets` donne la salle vide (le programme du jalon S1).
+`--sans-objets` donne la salle vide (le programme du jalon S1, sans panneaux). `--sans-panneaux` garde les objets mais retire les panneaux de texte (`panneaux.csv`), `--sans-son` retire le son placé de `jouer` (`sons.csv`).
+
+`salle capturer` écrit aussi, pour chaque panneau, sa place dans chaque œil et sa lisibilité (pixels par cellule de la police, portée) : `outils/mesurer_panneau.py` les relit.
 
 ## Construire
 
