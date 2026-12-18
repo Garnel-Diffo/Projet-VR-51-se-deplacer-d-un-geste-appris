@@ -7,4 +7,5 @@ nom,x_m,y_m,z_m,lacet_deg,largeur_m,hauteur_lettre_m,alignement,fond,encre,texte
 commandes,7.22,1.90,-4.00,-90,2.6,0.12,gauche,#10151c,#fafafa,COMMANDES||↑ ↓ : AVANCER, RECULER|← → : TOURNER DE 30°|CLIC DROIT TENU : SAISIR|J ET L : FAIRE PIVOTER|RELÂCHER : POSER
 # Sur le tableau blanc du mur du fond (estime lui aussi) : lisible a partir de quelques metres seulement.
 # Il est a 8 cm du mur : le tableau et son cadre sortent de 5,5 cm (voir ElementMuralTraverse).
-etat,3.65,1.90,-9.92,0,2.4,0.17,centre,#10151c,#fafafa,SALLE ESTIMÉE|D'APRÈS PHOTOS|PAS ENCORE|MESURÉE
+# Des lettres de 20 cm : depuis l'entree (9,3 m) elles font plus de 1,5 pixel par cellule (test_panneau).
+etat,3.65,1.90,-9.92,0,2.4,0.20,centre,#10151c,#fafafa,SALLE ESTIMÉE|NON MESURÉE

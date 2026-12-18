@@ -24,8 +24,8 @@ Les deux existent pour `donnees/maquette/` et `donnees/releve_photos/` ; la piè
 | `panneau_moteur.hpp`, `panneau_moteur.cpp` | fait un maillage par panneau (un carré par rectangle de cellules) et le dessine devant une planche. Avec le kit. |
 | `son_moteur.hpp`, `son_moteur.cpp` | joue les sources avec le moteur audio du kit, place l'auditeur à la tête, et sait rendre le mélange dans un tampon pour le mesurer. Avec le kit. |
 
-Les parties « sans le moteur » se testent seules : `tests/cpp/test_panneau.cpp` (78 contrôles),
-`tests/cpp/test_son.cpp` (40 contrôles), lancés par `python outils/lancer_les_tests.py --exiger-cpp`.
+Les parties « sans le moteur » se testent seules : `tests/cpp/test_panneau.cpp` (98 contrôles),
+`tests/cpp/test_son.cpp` (46 contrôles), lancés par `python outils/lancer_les_tests.py --exiger-cpp`.
 `outils/mesurer_panneau.py` (12 tests dans `tests/test_mesurer_panneau.py`) relit le texte d'un panneau
 dans une capture.
 
@@ -62,7 +62,7 @@ personne dans un casque (optique, flou, 72 images par seconde, mouvements de tê
 
 **Positions vérifiées** (`docs/releves/panneaux_lisibilite.txt`) : le cadre du texte prévu par le calcul
 et celui mesuré sur la capture sont à moins de 0,6 pixel l'un de l'autre pour un panneau vu de face
-(panneau « etat » à 9, 6 et 5 m), à 4 pixels au plus pour un panneau vu de biais (panneau « commandes »
+(panneau « etat » à 9,3, 6 et 5 m), à 4 pixels au plus pour un panneau vu de biais (panneau « commandes »
 vu depuis le milieu de la salle, cause non cherchée). Orientation : toutes les cellules sont à la bonne
 place, donc rien n'est inversé.
 
@@ -78,9 +78,11 @@ L'étalonnage se refait dans une copie de `donnees/releve_photos/` hors du dép�
 captures depuis `3.65,-0.35,0`, `3.65,-3.0,0` et `3.65,-6.0,0`.
 
 Deux panneaux dans chaque pièce :
-- **`etat`**, sur le tableau du mur du fond, en grosses lettres (17 à 18 cm) : dit que les valeurs sont
-  estimées. Portée de 8,3 m selon le critère de 1,5 pixel (salle estimée) ; relu à 100 % même depuis
-  l'entrée, à 9,6 m (1,4 pixel par cellule).
+- **`etat`**, sur le tableau du mur du fond, en grosses lettres (18 à 20 cm) : dit que les valeurs sont
+  estimées. Lisible depuis l'entrée : 1,58 pixel par cellule à 9,3 m dans la salle estimée (portée
+  9,8 m), 2,5 pixels à 5,4 m dans la maquette. Un premier essai en lettres de 17 cm n'en faisait que
+  1,34 depuis l'entrée, sous notre critère : `test_panneau.cpp` vérifie maintenant, sur les vrais
+  fichiers des deux pièces, que chaque panneau fait au moins 1,5 pixel par cellule depuis l'entrée.
 - **`commandes`**, sur le mur de droite, en lettres de 9 à 12 cm : les touches de cette version du
   programme. Lisible à 3 m (2,5 à 2,7 pixels par cellule). Il n'est pas dans l'allée : un premier
   essai, un panneau flottant dans l'allée, cachait le tableau et se traversait en marchant.

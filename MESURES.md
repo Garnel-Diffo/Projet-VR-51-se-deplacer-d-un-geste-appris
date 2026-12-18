@@ -151,8 +151,8 @@ personne dans un casque, plus floue que cette image.
 
 | Pièce | Panneau | Depuis | Pixels par cellule | Cellules relues | Cadre du texte, prévu contre mesuré |
 |-------|---------|--------|--------------------|-----------------|-------------------------------------|
-| salle estimée | `etat` | l'entrée, 9,6 m | 1,40 x 1,51 | 100,0 % | à 0,5 px au plus |
-| salle estimée | `etat` | 6,0 m | 2,25 x 2,43 | 100,0 % | à 0,4 px au plus |
+| salle estimée | `etat` | l'entrée (position de départ), 9,3 m | 1,58 x 1,58 | 100,0 % | à 0,4 px au plus |
+| salle estimée | `etat` | 6,0 m | 2,65 x 2,86 | 100,0 % | à 0,4 px au plus |
 | salle estimée | `commandes` (mur de droite, vu de biais) | 3,3 m | 2,71 x 2,97 | 100,0 % | à 3,9 px au plus |
 | maquette | `etat` | 5,1 m | 2,81 x 3,00 | 100,0 % | à 0,3 px au plus |
 | maquette | `commandes` (mur de droite, vu de biais) | 2,9 m | 2,51 x 2,77 | 100,0 % | à 3,4 px au plus |

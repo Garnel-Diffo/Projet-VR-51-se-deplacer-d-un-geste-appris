@@ -10,17 +10,17 @@ capture rp_cmd_1m.png : 1280 x 720, 640 x 720 par œil ; seuil 128
            cadre du texte : prévu (-410.7, -378.6) - (914.6, 280.0) ; mesuré (0, 0) - (640, 284) ; écarts gauche/haut/droite/bas +410.7 +378.6 -274.6 +4.0 px
 œil gauche etat : hors de l'image
 
-### capture rp_etat_9m (--piece donnees/releve_photos --depuis 3.65,-0.35,0)
-capture rp_etat_9m.png : 1280 x 720, 640 x 720 par œil ; seuil 128
+### capture rp_entree (--piece donnees/releve_photos --depuis (entrée par défaut : 3.65,-0.6,0 ; --tangage 0))
+capture rp_entree.png : 1280 x 720, 640 x 720 par œil ; seuil 128
 œil gauche commandes : hors de l'image
-œil gauche etat : cellule 1.40 x 1.51 px ; 3652/3652 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 253, éteintes 23
-           cadre du texte : prévu (263.1, 120.4) - (380.5, 185.6) ; mesuré (263, 120) - (380, 186) ; écarts gauche/haut/droite/bas -0.1 -0.4 -0.5 +0.4 px
+œil gauche etat : cellule 1.58 x 1.58 px ; 1771/1771 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 254, éteintes 23
+           cadre du texte : prévu (261.0, 325.3) - (382.4, 360.0) ; mesuré (261, 325) - (382, 360) ; écarts gauche/haut/droite/bas -0.0 -0.3 -0.4 +0.0 px
 
 ### capture rp_etat_6m (--piece donnees/releve_photos --depuis 3.65,-3.9,0)
 capture rp_etat_6m.png : 1280 x 720, 640 x 720 par œil ; seuil 128
 œil gauche commandes : hors de l'image
-œil gauche etat : cellule 2.25 x 2.43 px ; 3652/3652 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 253, éteintes 23
-           cadre du texte : prévu (228.6, 87.8) - (417.3, 192.9) ; mesuré (229, 88) - (417, 193) ; écarts gauche/haut/droite/bas +0.4 +0.2 -0.3 +0.1 px
+œil gauche etat : cellule 2.65 x 2.86 px ; 1771/1771 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 253, éteintes 23
+           cadre du texte : prévu (219.7, 109.6) - (426.4, 172.9) ; mesuré (220, 110) - (426, 173) ; écarts gauche/haut/droite/bas +0.3 +0.4 -0.4 +0.1 px
 
 ### capture mq_cmd_3m (--piece donnees/maquette --depuis 3.0,-1.3,-90)
 capture mq_cmd_3m.png : 1280 x 720, 640 x 720 par œil ; seuil 128
