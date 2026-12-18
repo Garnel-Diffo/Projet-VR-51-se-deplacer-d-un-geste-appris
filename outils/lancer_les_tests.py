@@ -61,7 +61,8 @@ def tests_cpp(exiger):
                               os.path.join("src", "interface", "police.cpp"),
                               os.path.join("src", "interaction", "objets", "objets.cpp"),
                               os.path.join("src", "piece", "cotes.cpp")]),
-        ("test_son.cpp", [os.path.join("src", "interface", "son.cpp")]),
+        ("test_son.cpp", [os.path.join("src", "interface", "son.cpp"),
+                          os.path.join("src", "piece", "cotes.cpp")]),
     ]
     tout_ok = True
     for nom, sources in tests:

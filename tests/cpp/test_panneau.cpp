@@ -5,7 +5,10 @@
 // panneaux sont dans donnees/<pièce>/panneaux.csv.
 #include "interface/panneau.hpp"
 #include "interface/police.hpp"
+#include "interaction/objets/objets.hpp"
+#include "piece/cotes.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <set>
@@ -342,6 +345,54 @@ int main() {
     Verifie(Proche(HauteurLettreMinimale(5.65, f), 7.0 * 1.5 * 5.65 / 320.0, 1e-12) &&
                 HauteurLettreMinimale(5.65, f) > 0.185 && HauteurLettreMinimale(5.65, f) < 0.186,
             "à 5,65 m il faut des capitales d'au moins 18,5 cm");
+
+    // --- Les vrais panneaux du dépôt (positions estimées) : ils se chargent, ne traversent rien, se lisent ---
+    // La tête part, par défaut, au milieu de la largeur et à min(0,6 m ; longueur / 4) du mur arrière
+    // (salle.cpp, PoseDeDepart). L'image d'un œil fait 640 pixels de large et sa focale est celle que
+    // salle capturer écrit dans son journal (champ de l'œil du simulateur) : 514,13 pixels.
+    const double focaleOeil = 514.13;
+    for (const char *piece : {"donnees/maquette", "donnees/releve_photos"}) {
+        const std::string dossier = std::string(piece) + "/";
+        const std::string nom = piece;
+        Cotes salle;
+        std::vector<ElementMural> murs;
+        std::vector<FicheObjet> catalogue;
+        std::vector<Pose> poses;
+        std::vector<Objet> objets;
+        std::vector<Panneau> panneaux;
+        std::string texte;
+        std::string e;
+        bool trouve = false;
+        const bool lues = LireCotes(dossier + "cotes.csv", salle, e) && LireTexte(dossier + "murs.csv", texte, e) &&
+                          ParserMurs(texte, salle, murs, e) && LireTexte(dossier + "objets.csv", texte, e) &&
+                          ParserCatalogue(texte, catalogue, e) && LireTexte(dossier + "arrangement.csv", texte, e) &&
+                          ParserArrangement(texte, catalogue, poses, e);
+        Verifie(lues, (nom + " : cotes, murs et objets se lisent").c_str());
+        for (size_t i = 0; i < catalogue.size() && i < poses.size(); ++i) objets.push_back({catalogue[i], poses[i]});
+        const bool lus = LirePanneaux(dossier + "panneaux.csv", salle, panneaux, trouve, e);
+        if (!lus) std::printf("   %s\n", e.c_str());
+        Verifie(lus && trouve && panneaux.size() >= 2, (nom + " : au moins deux panneaux se lisent").c_str());
+        const double departX = salle.largeur / 2.0;
+        const double departZ = -std::min(0.6, salle.longueur / 4.0);
+        for (const Panneau &p : panneaux) {
+            const std::string qui = nom + ", panneau « " + p.nom + " » : ";
+            Mise mise;
+            Verifie(MettreEnPage(p, mise, e), (qui + "mise en page possible").c_str());
+            Verifie(ObjetTraverse(p, mise, objets).empty(), (qui + "ne traverse aucun objet").c_str());
+            Verifie(ElementMuralTraverse(p, mise, salle, murs).empty(),
+                    (qui + "ne traverse aucun élément mural (tableau, fenêtre...)").c_str());
+            // La profondeur de lecture depuis l'entrée : la distance au plan du panneau, le long de sa normale.
+            const double lacet = p.lacetDeg * 3.14159265358979323846 / 180.0;
+            const double profondeur = (departX - p.x) * std::sin(lacet) + (departZ - p.z) * std::cos(lacet);
+            const double pixels = profondeur > 0.0 ? TaillePixels(mise.cellule, profondeur, focaleOeil) : 0.0;
+            if (pixels < kCellulePixelsMin) {
+                std::printf("   depuis l'entrée : profondeur %.2f m, %.2f pixels par cellule (critère %.1f)\n", profondeur,
+                            pixels, kCellulePixelsMin);
+            }
+            Verifie(pixels >= kCellulePixelsMin,
+                    (qui + "lisible depuis l'entrée (au moins 1,5 pixel par cellule, vu de face)").c_str());
+        }
+    }
 
     std::printf("%s\n", echecs == 0 ? "TOUS LES TESTS PASSENT" : "DES TESTS ÉCHOUENT");
     return echecs == 0 ? 0 : 1;

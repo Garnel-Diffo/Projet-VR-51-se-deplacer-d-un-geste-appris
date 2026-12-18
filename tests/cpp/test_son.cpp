@@ -4,6 +4,7 @@
 // audio du kit par le programme salle (mode `son`), pas ici : ce test n'a pas besoin du kit.
 #include "interface/son.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -149,6 +150,32 @@ int main() {
             "s'approcher de 3 m à 1 m triple le niveau");
     const Niveaux dehors = NiveauxAttendus({2.0, 1.0, 30.0}, 0.0, s);
     Verifie(Proche(NiveauGlobal(dehors), 0.0), "au-delà de la distance maximale, rien à entendre");
+
+    // --- Les vraies sources du dépôt (positions estimées) : elles se chargent et s'entendent depuis l'entrée ---
+    // La tête part, par défaut, au milieu de la largeur et à min(0,6 m ; longueur / 4) du mur arrière, les yeux
+    // à 1,6 m (salle.cpp, PoseDeDepart) : la source doit être plus près que sa distance maximale, sinon
+    // personne n'entend rien en entrant.
+    for (const char *piece : {"donnees/maquette", "donnees/releve_photos"}) {
+        const std::string dossier = std::string(piece) + "/";
+        const std::string nom = piece;
+        Cotes salle;
+        std::vector<Source> sources;
+        std::string e;
+        bool trouve = false;
+        const bool lues = LireCotes(dossier + "cotes.csv", salle, e) && LireSons(dossier + "sons.csv", salle, sources, trouve, e);
+        if (!lues) std::printf("   %s\n", e.c_str());
+        Verifie(lues && trouve && !sources.empty(), (nom + " : sons.csv se lit").c_str());
+        const Vec3 tete = {salle.largeur / 2.0, 1.6, -std::min(0.6, salle.longueur / 4.0)};
+        for (const Source &src : sources) {
+            const Vec3 pos = {src.x, src.y, src.z};
+            const double d = std::sqrt((pos.x - tete.x) * (pos.x - tete.x) + (pos.y - tete.y) * (pos.y - tete.y) +
+                                       (pos.z - tete.z) * (pos.z - tete.z));
+            if (d >= src.distanceMax) std::printf("   distance %.2f m, maximale %.2f m\n", d, src.distanceMax);
+            Verifie(d < src.distanceMax, (nom + ", source « " + src.nom + " » : audible depuis l'entrée").c_str());
+            const Niveaux n = NiveauxAttendus(tete, 0.0, src);
+            Verifie(NiveauGlobal(n) > 0.0, (nom + ", source « " + src.nom + " » : niveau non nul depuis l'entrée").c_str());
+        }
+    }
 
     std::printf("%s\n", echecs == 0 ? "TOUS LES TESTS PASSENT" : "DES TESTS ÉCHOUENT");
     return echecs == 0 ? 0 : 1;
