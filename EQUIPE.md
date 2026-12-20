@@ -44,6 +44,7 @@ que le déplacement : la saisie et la pose partagent avec lui la visée, le rep�
 (`src/interaction/geometrie.hpp`). Celui qui a écrit un module le défend à la soutenance : il est donc
 plus juste que les objets soient à A. B garde l'interface et le son (S3), l'apprentissage et l'étude.
 **À confirmer par B**, dans un commit qui modifie ce fichier (ou à refuser, en disant pourquoi).
+confirmé par B le 20 décembre 2026.
 
 **Changement proposé par A le 18 décembre 2026 : le module Interface et son passe de B à A.** En S3,
 le panneau et le son se branchent dans le rendu et la boucle de `src/piece/salle.cpp` (la session du
@@ -52,3 +53,4 @@ a écrits avec les modes qui les vérifient (`salle capturer`, `salle son`, `out
 Celui qui a écrit un module le défend à la soutenance : il est plus juste qu'il soit à A. B garde
 l'apprentissage (`ml/`, validateur, évaluation par personne laissée de côté), l'étude et la collecte.
 **À confirmer par B**, dans un commit qui modifie ce fichier (ou à refuser, en disant pourquoi).
+confirmé par B le 20 décembre 2026.
