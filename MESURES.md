@@ -41,7 +41,7 @@ mesure quand il existe). Ne pas recopier le chiffre de l'autre machine.
 | A | A | salle estimée, 140 objets, **avec** les deux panneaux de texte (passage 1) | 79,3 | 85,2 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 15,5, p95 27,7 ; `docs/releves/releve_photos_avec_panneaux_1.txt` | 2026-12-18 |
 | A | A | salle estimée, 140 objets, **sans** les deux panneaux (passage 2) | 72,4 | 80,5 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 12,0, p95 31,0 ; `docs/releves/releve_photos_sans_panneaux_2.txt` | 2026-12-18 |
 | A | A | salle estimée, 140 objets, **avec** les deux panneaux (passage 2) | 69,2 | 81,2 | 60 | GPU (requêtes de minutage DirectX 11) ; CPU : 13,2, p95 27,8 ; `docs/releves/releve_photos_avec_panneaux_2.txt` | 2026-12-18 |
-| B | B | | | | | | |
+| B | B | salle estimée avec ses 140 objets et les deux panneaux | non mesuré | non mesuré | 0 | Kit R3D 1.1.0 (`Kits/R3D/R3D.jenga`) absent sur la machine B : construction Jenga et `salle releve` non exécutés | 2026-12-20 |
 
 **Commande (A).** `salle releve fichier.txt --depot <dépôt> --piece donnees/maquette` (avec
 `--sans-objets` pour les lignes sans objets), depuis le dossier des nuanceurs : sans fenêtre, 640 x 720
