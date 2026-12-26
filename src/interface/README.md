@@ -108,17 +108,35 @@ de -150 à +150 degrés) et compare ce qu'elle mesure au modèle. Résultats du 
   est 0 à 3 % plus haut, sur les côtés 3 % plus bas ; l'écart d'angle gauche / droite est de 0,9 degré
   au plus.
 
+## Le filtre de tête (HRTF), essayé en S4 (décision D15)
+
+Trois réglages, mesurés par `salle son` (maintenant aussi le retard entre les oreilles) :
+- sans filtre (défaut) : côté juste 14 sur 14 ;
+- `--hrtf` : le filtre synthétique du moteur tel quel (`SonPlace::Ouvrir(..., FiltreDeTete::Moteur)`).
+  **Défaut du moteur** : l'azimut du filtre est celui du monde, sans l'orientation de l'auditeur
+  (`NkAudioEngineCore.cpp`, `atan2(dx, -dz)`) ; quand on tourne la tête sur place, le son ne bouge pas :
+  côté juste 6 sur 14 ;
+- `--hrtf-tete` (`FiltreDeTete::Tete`) : l'auditeur du moteur reste à l'origine, tourné vers -z, et chaque
+  source est placée dans le repère de la tête par `DansLeRepereDeLaTete` (`son.hpp`, testé) : côté juste
+  14 sur 14, retard de 39 à 40 échantillons (0,83 ms) à 90 degrés, oreille opposée à environ -7 dB au
+  lieu du silence.
+
+Aucun des deux filtres ne distingue devant et derrière (une tête sphérique sans pavillon n'en fait pas),
+et personne n'a écouté : le défaut reste le réglage sans filtre. Chiffres : `MESURES.md`.
+
 ## Limites
 
 - **Le moteur ne distingue pas devant et derrière** : une source derrière soi sonne comme à 90 degrés
-  de côté. Pour guider quelqu'un vers l'avant avec un son, c'est insuffisant ; le filtre de tête (HRTF)
-  n'a pas été essayé.
+  de côté, avec ou sans le filtre de tête synthétique (D15) ; un jeu de filtres mesuré (`.nkhrtf`) serait à
+  essayer.
 - **Le son dans `salle jouer`** passe par le pilote audio du système. Vérifié le 18 décembre : le
   programme (40 images, `--trames 40`) ouvre le pilote WASAPI à 48 000 Hz, trouve les deux panneaux et la
   source, dessine et sort sans erreur. Personne n'a écouté la sortie : la vérification du son est
   celle du rendu en tampon, qui passe par le même moteur.
-- Les panneaux sont statiques : pas encore de légende des gestes (elle viendra avec la reconnaissance,
-  S4 et S5). Le texte est en capitales seulement, sans minuscules.
+- Les panneaux sont statiques, sauf `reconnaissance` (S4) dont le texte est fait pour être réécrit par
+  `ml/evaluation.py` : il dit « PAS ENCORE MESURÉE » tant qu'il n'y a pas de données réelles. Pas encore de
+  légende des gestes. Le texte est en capitales seulement, sans minuscules ; le signe `%` est dans la police
+  depuis S4.
 - Les positions des panneaux et de la balise sont des estimations d'après des photos ou des valeurs de
   maquette, pas des mesures de la salle.
 - Coût de dessin des deux panneaux dans la salle estimée : pas mesurable, noyé dans l'écart entre

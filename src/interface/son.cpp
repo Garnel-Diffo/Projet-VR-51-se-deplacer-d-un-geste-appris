@@ -128,4 +128,11 @@ Niveaux NiveauxAttendus(const Vec3 &auditeur, double lacetDeg, const Source &sou
 
 double NiveauGlobal(const Niveaux &n) { return std::sqrt(n.gauche * n.gauche + n.droite * n.droite); }
 
+Vec3 DansLeRepereDeLaTete(const Vec3 &position, const Vec3 &avant, const Vec3 &haut, const Vec3 &source) {
+    const Vec3 droite{avant.y * haut.z - avant.z * haut.y, avant.z * haut.x - avant.x * haut.z,
+                      avant.x * haut.y - avant.y * haut.x};
+    const Vec3 d = source - position;
+    return {Produit(d, droite), Produit(d, haut), -Produit(d, avant)};
+}
+
 }  // namespace vr51

@@ -70,4 +70,10 @@ Niveaux NiveauxAttendus(const Vec3 &auditeur, double lacetDeg, const Source &sou
 // Le niveau global (racine de la somme des carrés) : celui qui ne dépend que de la distance.
 double NiveauGlobal(const Niveaux &n);
 
+// Où est la source vue de la tête (décision D15) : x vers la droite, y vers le haut, -z devant, qui est le
+// repère que suppose le filtre de tête (HRTF) du moteur, lequel ignore l'orientation de l'auditeur. La tête
+// est en `position`, son regard `avant` et le haut de sa tête `haut` (deux vecteurs unitaires, orthogonaux) ;
+// la droite est avant x haut, comme dans le moteur. La distance à la source ne change pas.
+Vec3 DansLeRepereDeLaTete(const Vec3 &position, const Vec3 &avant, const Vec3 &haut, const Vec3 &source);
+
 }  // namespace vr51

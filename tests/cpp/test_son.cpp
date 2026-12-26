@@ -177,6 +177,40 @@ int main() {
         }
     }
 
+    // --- Le repère de la tête (décision D15) ---------------------------------------------------------
+    {
+        const Vec3 zero{0.0, 0.0, 0.0}, moins_z{0.0, 0.0, -1.0}, plus_y{0.0, 1.0, 0.0};
+        const auto egal = [](const Vec3 &a, const Vec3 &b) {
+            return Proche(a.x, b.x, 1e-12) && Proche(a.y, b.y, 1e-12) && Proche(a.z, b.z, 1e-12);
+        };
+        Verifie(egal(DansLeRepereDeLaTete(zero, moins_z, plus_y, {2.0, 0.5, -5.0}), {2.0, 0.5, -5.0}),
+                "tête droite à l'origine : la source garde ses coordonnées");
+        Verifie(egal(DansLeRepereDeLaTete({1.0, 1.6, -2.0}, moins_z, plus_y, {3.0, 1.6, -7.0}), {2.0, 0.0, -5.0}),
+                "tête droite ailleurs : la position de la tête est retranchée");
+        // La tête tourne à droite de 90 degrés : elle regarde vers +x.
+        const Vec3 vers_x{1.0, 0.0, 0.0};
+        Verifie(egal(DansLeRepereDeLaTete(zero, vers_x, plus_y, {4.0, 0.0, 0.0}), {0.0, 0.0, -4.0}),
+                "tête tournée à droite : ce qui est dans son regard est devant (-z)");
+        Verifie(egal(DansLeRepereDeLaTete(zero, vers_x, plus_y, {0.0, 0.0, -3.0}), {-3.0, 0.0, 0.0}),
+                "tête tournée à droite : ce qui était devant est maintenant à sa gauche");
+        Verifie(egal(DansLeRepereDeLaTete(zero, vers_x, plus_y, {0.0, 0.0, 3.0}), {3.0, 0.0, 0.0}),
+                "tête tournée à droite : ce qui était derrière est maintenant à sa droite");
+        // La tête regarde vers le haut : son haut est +z.
+        const Vec3 vers_y{0.0, 1.0, 0.0}, haut_z{0.0, 0.0, 1.0};
+        Verifie(egal(DansLeRepereDeLaTete(zero, vers_y, haut_z, {0.0, 5.0, 0.0}), {0.0, 0.0, -5.0}),
+                "tête qui regarde vers le haut : ce qui est au-dessus est devant");
+        // Toute orientation garde la distance à la source.
+        const double lacet = Radians(37.0);
+        const Vec3 av{-std::sin(lacet), 0.0, -std::cos(lacet)};
+        const Vec3 src{3.0, 1.0, -4.0}, pos{0.5, 1.6, -1.0};
+        Verifie(Proche(Longueur(DansLeRepereDeLaTete(pos, av, plus_y, src)), Longueur(src - pos), 1e-12),
+                "la distance à la source ne change pas");
+        // Cohérent avec le modèle : l'azimut vu de la tête est celui de Azimut().
+        const Vec3 v = DansLeRepereDeLaTete(pos, av, plus_y, src);
+        Verifie(Proche(Degres(std::atan2(v.x, -v.z)), Azimut(pos, 37.0, src), 1e-9),
+                "l'azimut vu de la tête est celui du modèle (0 devant, +90 à droite)");
+    }
+
     std::printf("%s\n", echecs == 0 ? "TOUS LES TESTS PASSENT" : "DES TESTS ÉCHOUENT");
     return echecs == 0 ? 0 : 1;
 }
