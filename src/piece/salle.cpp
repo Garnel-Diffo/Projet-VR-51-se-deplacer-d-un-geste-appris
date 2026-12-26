@@ -19,7 +19,14 @@
 //   salle capturer <image.png> [--depot D] [--depuis X,Z,LACET] [--tangage DEG] [--ipd M] [--yeux M]
 //       une image sans fenêtre : l'œil gauche et l'œil droit côte à côte.
 //   salle releve <fichier.txt> [--depot D] [--depuis ...] [--cadence N] [--trames N] [--echelle N]
+//                [--un-oeil] [--sans-fusion]
 //       le temps d'image : une ligne par trame (gpu, cpu en microsecondes), le résumé sur stderr.
+//       --cadence 0 : sans cadence imposée (les images s'enchaînent). --un-oeil : l'œil gauche seulement.
+//   salle cout <fichier.txt> [--depot D] [--piece P] [--cadence N] [--bloc N] [--tours N] [--echelle N]
+//       le coût de la stéréo (décision D12) : six conditions mesurées en alternance dans le même processus,
+//       par blocs de --bloc trames, --tours fois (l'ordre est inversé un tour sur deux) : deux yeux ou un
+//       œil, scène entière ou rien de dessiné, géométrie fixe fusionnée ou non (décision D13). Une ligne par
+//       trame dans le fichier, le résumé et les rapports sur stderr.
 //   salle scenario <journal.txt> [--depot D] [--sortie arrangement.csv] [--avant P] [--apres P]
 //                  [--seuls nom1,nom2]   (ne saisir que ces objets)
 //       le déroulé scripté du jalon S2 : chaque objet est saisi, déplacé et posé, puis on avance, on
@@ -29,13 +36,24 @@
 //       les déplacements bruts de la souris comme le fera la manette virtuelle, s'envoie lui-même
 //       40 petits déplacements connus (seulement si sa fenêtre est au premier plan), puis compare
 //       ce qui a été envoyé, ce que l'application a reçu et ce que la tête du simulateur a tourné.
-//   salle son <journal.txt> [--depot D] [--piece DOSSIER] [--source NOM]
+//   salle son <journal.txt> [--depot D] [--piece DOSSIER] [--source NOM] [--hrtf | --hrtf-tete]
 //       le son placé, sans fenêtre ni haut-parleur : le moteur audio du kit rend le mélange dans un tampon,
 //       le programme déplace l'auditeur autour de la source de sons.csv et compare les niveaux gauche et
-//       droit qu'il mesure à ceux que prévoit le modèle de src/interface/son.hpp.
+//       droit qu'il mesure à ceux que prévoit le modèle de src/interface/son.hpp. Il mesure aussi le retard
+//       de l'oreille droite sur la gauche, et compare devant et derrière. --hrtf : avec le filtre de tête
+//       (HRTF) synthétique du moteur, tel quel ; --hrtf-tete : le même, avec les sources placées dans le repère
+//       de la tête, parce que le moteur ignore l'orientation de l'auditeur (décision D15). Les deux options
+//       existent aussi pour `jouer`.
 //   --sans-objets : la salle vide (le programme du jalon S1, sans panneaux).
 //   --sans-panneaux : les objets, mais pas les panneaux de texte (panneaux.csv).
 //   --sans-son : pas de son placé (sons.csv) pendant `jouer`.
+//   --sans-fusion : dessiner la salle fixe boîte par boîte, comme avant la décision D13 (par défaut, les
+//       boîtes fixes de même teinte sont fusionnées en un seul maillage, bâti une fois au chargement).
+//   Réglages du moteur, pour les modes sans fenêtre (releve, cout, capturer ; décision D14) : --qualite 0..5
+//       (le préréglage de qualité du moteur), --sans-ombres, --sans-effets (particules et animation),
+//       --forward (éclairage direct simple), --ibl N (éclairage ambiant en millièmes, 800 par défaut),
+//       --sans-hdr (image intermédiaire en 8 bits), --echelle N (taille de l'image rendue en millièmes de la
+//       taille recommandée). Aucun n'est actif par défaut ; ils servent à chercher ce qui coûte de la GPU.
 //
 // Le rendu reprend la démarche du programme de mesure du chapitre 12 du cours (session, chaînes
 // d'images, minutage GPU avec Flush après la fermeture du minuteur).
@@ -74,8 +92,10 @@
 #include "interaction/objets/objets.hpp"
 #include "interface/panneau_moteur.hpp"
 #include "interface/son_moteur.hpp"
+#include "piece/boites.hpp"
 #include "piece/cotes.hpp"
 #include "piece/fichier.hpp"
+#include "piece/salle_fixe.hpp"
 
 #include <d3d11.h>
 #include <windows.h>
@@ -111,6 +131,20 @@ struct Reglages {
     bool sansObjets = false;
     bool sansPanneaux = false;
     bool sansSon = false;
+    bool sansFusion = false;   // D13 : la salle fixe boîte par boîte, comme avant
+    vr51::SonPlace::FiltreDeTete hrtf = vr51::SonPlace::FiltreDeTete::Aucun;   // --hrtf, --hrtf-tete (décision D15)
+    bool unOeil = false;       // releve : l'œil gauche seulement (le coût d'un œil)
+    // Réglages du moteur (décision D14). Par défaut : ceux du préréglage `ForGame` du kit, moins ce que le
+    // programme n'emploie pas (rendu 2D, texte, surimpression, post-traitement).
+    int qualite = -1;          // --qualite 0..5 : NkRenderQuality (mobile, bas, moyen, haut, ultra, cinéma)
+    bool sansOmbres = false;   // --sans-ombres : pas de sous-système d'ombres (aucun objet n'en projette)
+    bool sansEffets = false;   // --sans-effets : ni particules ni animation (le programme n'en emploie pas)
+    bool forwardSimple = false;   // --forward : éclairage direct simple, sans découpage en amas de lumières
+    int ibl = 800;             // --ibl N : force de l'éclairage ambiant du moteur, en millièmes (800 = le réglage d'avant)
+    bool sansHdr = false;      // --sans-hdr : image intermédiaire en 8 bits au lieu de 16 bits flottants
+    bool sansReception = false;   // --sans-reception : les surfaces ne reçoivent pas d'ombres (aucune n'en projette)
+    int bloc = 12;             // cout : trames relevées par bloc (une condition)
+    int tours = 5;             // cout : nombre de passages sur l'ensemble des conditions
     std::string source;        // son : la source mesurée (la première de sons.csv par défaut)
     float ipd = 0.063f;        // écart interpupillaire demandé, en mètres
     float yeux = 1.60f;        // hauteur des yeux, en mètres
@@ -334,6 +368,21 @@ struct Rendu {
     NkICommandBuffer *commandes[2] = {nullptr, nullptr};   // un tampon par œil, voir RendLesYeux
     std::vector<NkMeshHandle> modeles;   // un par objet du catalogue
     std::vector<vr51::PanneauPret> panneaux;   // le texte de chaque panneau, un maillage chacun
+    // D13 : la salle fixe (murs, joints, éléments muraux, mètre virtuel), un maillage par teinte, bâti une
+    // fois au chargement : quelques appels de dessin au lieu de plusieurs centaines par œil.
+    struct Fixe {
+        NkMeshHandle mesh;
+        NkVec3f teinte;
+        NkAABB aabb;
+        size_t boites = 0;
+    };
+    std::vector<Fixe> fixes;
+    bool fusion = true;            // dessiner `fixes` ; sinon, la salle boîte par boîte (--sans-fusion)
+    int yeuxRendus = 2;            // 1 : l'œil gauche seulement, pour mesurer le coût d'un œil
+    bool rien = false;             // ne rien soumettre à la scène : le coût fixe d'une image (cout)
+    float ibl = 0.8f;              // force de l'éclairage ambiant du moteur (SetIBLStrength)
+    double usSoumission = 0.0;     // CPU de la dernière image : soumettre les objets au moteur (microsecondes)
+    double usGraphe = 0.0;         // CPU de la dernière image : le graphe de rendu enregistre ses commandes
     uint32 largeur = 0;            // d'un œil
     uint32 hauteur = 0;
     bool fenetre = false;
@@ -345,7 +394,7 @@ struct Rendu {
     bool minuteurOk = false;
 };
 
-bool OuvreLeRendu(Rendu &r, NkWindow *fenetre, uint32 largeurOeil, uint32 hauteur) {
+bool OuvreLeRendu(Rendu &r, const Reglages &g, NkWindow *fenetre, uint32 largeurOeil, uint32 hauteur) {
     r.largeur = largeurOeil;
     r.hauteur = hauteur;
     r.fenetre = fenetre != nullptr;
@@ -375,6 +424,17 @@ bool OuvreLeRendu(Rendu &r, NkWindow *fenetre, uint32 largeurOeil, uint32 hauteu
     }
 
     NkRendererConfig cfg = NkRendererConfig::ForGame(init.api, largeurOeil, hauteur);
+    if (g.qualite >= 0) {
+        cfg.quality = static_cast<NkRenderQuality>(g.qualite);
+        cfg.ApplyQuality();
+    }
+    if (g.forwardSimple) cfg.pipeline = NkPipelineMode::NK_FORWARD;
+    if (g.sansHdr) cfg.hdr = false;
+    if (g.sansOmbres) cfg.Disable(NK_SS_SHADOW);
+    if (g.sansEffets) {
+        cfg.Disable(NK_SS_VFX);
+        cfg.Disable(NK_SS_ANIMATION);
+    }
     cfg.Disable(NK_SS_RENDER2D);
     cfg.Disable(NK_SS_TEXT);
     cfg.Disable(NK_SS_OVERLAY);
@@ -509,6 +569,9 @@ Oeil OeilDansLaPiece(const NkXrView &vue, const vr51::Corps &corps) {
     return o;
 }
 
+// Faux : les surfaces dessinées ne reçoivent pas d'ombres (--sans-reception, décision D14).
+bool g_recoitDesOmbres = true;
+
 struct EtatMain {
     bool rayon = false;           // dessiner le rayon
     vr51::Vec3 origine;
@@ -526,6 +589,7 @@ void Boite(NkRender3D *r3d, NkMeshSystem *meshes, const NkMat4f &pose, const NkV
     dc.transform = pose;
     dc.aabb = {{centre.x - rayon, centre.y - rayon, centre.z - rayon}, {centre.x + rayon, centre.y + rayon, centre.z + rayon}};
     dc.castShadow = false;
+    dc.receiveShadow = g_recoitDesOmbres;
     dc.tint = teinte;
     dc.metallic = 0.f;
     dc.roughness = 0.9f;
@@ -539,48 +603,79 @@ void BoiteAlignee(NkRender3D *r3d, NkMeshSystem *meshes, double cx, double cy, d
           float(std::max(tx, std::max(ty, tz))), teinte);
 }
 
+// Avant la décision D13 : la salle fixe boîte par boîte, un appel de dessin chacune, pour chaque œil. La liste des
+// boîtes est celle de piece/salle_fixe.hpp, la même que pour la fusion.
 void DessineLaSalle(NkRender3D *r3d, NkMeshSystem *meshes, const vr51::Cotes &c,
                     const std::vector<vr51::ElementMural> &elements) {
-    const vr51::PlanSalle plan = vr51::PlanerLaSalle(c);
-    const vr51::Boite *murs[6] = {&plan.sol, &plan.plafond, &plan.murAvant, &plan.murArriere, &plan.murGauche, &plan.murDroit};
-    // Des teintes de salle ordinaire : sol carrelé crème, plafond blanc, murs clairs, chacun à peine teinté
-    // pour qu'on sache vers lequel on regarde (sol, plafond, avant, arrière, gauche, droit).
-    const NkVec3f teintes[6] = {{0.56f, 0.53f, 0.46f}, {0.92f, 0.92f, 0.90f}, {0.66f, 0.72f, 0.80f},
-                                {0.84f, 0.78f, 0.64f}, {0.80f, 0.71f, 0.66f}, {0.68f, 0.76f, 0.68f}};
-    for (int i = 0; i < 6; ++i) {
-        const vr51::Boite &b = *murs[i];
-        BoiteAlignee(r3d, meshes, b.cx, b.cy, b.cz, b.tx, b.ty, b.tz, teintes[i]);
+    vr51::ListerLaSalleFixe(c, elements, [&](double cx, double cy, double cz, double tx, double ty, double tz,
+                                             const vr51::Teinte &t) {
+        BoiteAlignee(r3d, meshes, cx, cy, cz, tx, ty, tz, NkVec3f(t.r, t.g, t.b));
+    });
+}
+
+// Les sommets de boîtes (piece/boites.hpp, sans le moteur) dans le format de sommet du moteur.
+std::vector<NkVertex3D> VersLeMoteur(const std::vector<vr51::SommetDeBoite> &sommets) {
+    std::vector<NkVertex3D> v;
+    v.reserve(sommets.size());
+    for (const vr51::SommetDeBoite &b : sommets) {
+        NkVertex3D s;
+        s.pos = NkVec3f(b.x, b.y, b.z);
+        s.normal = NkVec3f(b.nx, b.ny, b.nz);
+        s.tangent = NkVec3f(b.tx, b.ty, b.tz);
+        s.uv = NkVec2f(b.u, b.v);
+        s.uv2 = NkVec2f(0.f, 0.f);
+        s.color = 0xFFFFFFFFu;
+        v.push_back(s);
     }
-    // Les joints du carrelage (facultatif) : un repère de distance au sol, utile quand on avance.
-    if (c.carreau > 0.0) {
-        const NkVec3f joint(0.20f, 0.17f, 0.15f);
-        for (int i = 1; double(i) * c.carreau < c.largeur - 1e-9; ++i) {
-            BoiteAlignee(r3d, meshes, double(i) * c.carreau, 0.0005, -c.longueur / 2, 0.008, 0.001, c.longueur, joint);
+    return v;
+}
+
+// Décision D13 : les boîtes fixes de même teinte, fusionnées (piece/salle_fixe.hpp) en un seul maillage chacune,
+// une fois, au chargement. La teinte reste celle de l'appel de dessin ; la matière est celle des boîtes.
+bool PrepareLaSalleFixe(Rendu &r, const Piece &p, std::string &erreur) {
+    const std::vector<vr51::GroupeFixe> groupes = vr51::FusionnerLaSalleFixe(p.cotes, p.murs);
+    r.fixes.clear();
+    size_t boites = 0, triangles = 0;
+    for (const vr51::GroupeFixe &g : groupes) {
+        const std::vector<NkVertex3D> sommets = VersLeMoteur(g.sommets);
+        NkAABB aabb;
+        aabb.min = NkVec3f(g.min[0], g.min[1], g.min[2]);
+        aabb.max = NkVec3f(g.max[0], g.max[1], g.max[2]);
+        NkMeshDesc md = NkMeshDesc::Simple(renderer::NkVertexLayout::Default3D(), sommets.data(), uint32(sommets.size()),
+                                           g.indices.data(), uint32(g.indices.size()));
+        md.bounds = aabb;
+        md.debugName = NkString("salle fixe");
+        Rendu::Fixe f;
+        f.mesh = r.scene->GetMeshSystem()->Create(md);
+        if (!f.mesh.IsValid()) {
+            erreur = "le moteur refuse le maillage fusionné de la salle fixe";
+            return false;
         }
-        for (int i = 1; double(i) * c.carreau < c.longueur - 1e-9; ++i) {
-            BoiteAlignee(r3d, meshes, c.largeur / 2, 0.0005, -double(i) * c.carreau, c.largeur, 0.001, 0.008, joint);
-        }
+        f.teinte = NkVec3f(g.teinte.r, g.teinte.g, g.teinte.b);
+        f.aabb = aabb;
+        f.boites = g.boites;
+        r.fixes.push_back(f);
+        boites += g.boites;
+        triangles += g.indices.size() / 3;
     }
-    for (size_t rang = 0; rang < elements.size(); ++rang) {
-        const vr51::ElementMural &e = elements[rang];
-        const vr51::Boite b = vr51::BoiteDElement(e, c, int(rang));
-        BoiteAlignee(r3d, meshes, b.cx, b.cy, b.cz, b.tx, b.ty, b.tz,
-                     NkVec3f(float(e.rouge), float(e.vert), float(e.bleu)));
-    }
-    // Le mètre virtuel : un ruban gradué tous les 10 cm au pied du mur du fond (z = -longueur), rouge
-    // à chaque mètre entier, sur toute la largeur ; et un mètre debout de 1 m contre ce mur.
-    const double pas = 0.10;
-    const int segments = int(std::floor(c.largeur / pas + 1e-9));
-    for (int i = 0; i < segments; ++i) {
-        const bool metre = (i % 10) == 0;
-        const NkVec3f teinte = metre ? NkVec3f(0.90f, 0.10f, 0.10f)
-                                     : ((i % 2) == 0 ? NkVec3f(0.97f, 0.97f, 0.97f) : NkVec3f(0.08f, 0.08f, 0.08f));
-        BoiteAlignee(r3d, meshes, (double(i) + 0.5) * pas, 0.006, -c.longueur + 0.06, pas, 0.012, 0.12, teinte);
-    }
-    for (int i = 0; i < 10; ++i) {
-        const NkVec3f teinte = (i == 0 || i == 9) ? NkVec3f(0.90f, 0.10f, 0.10f)
-                                                   : ((i % 2) == 0 ? NkVec3f(0.97f, 0.97f, 0.97f) : NkVec3f(0.08f, 0.08f, 0.08f));
-        BoiteAlignee(r3d, meshes, c.largeur / 2.0, (double(i) + 0.5) * pas, -c.longueur + 0.02, 0.06, pas, 0.04, teinte);
+    std::fprintf(stderr, "[Salle] salle fixe fusionnee : %zu boites en %zu maillages (une teinte chacun), %zu triangles\n",
+                 boites, r.fixes.size(), triangles);
+    erreur.clear();
+    return true;
+}
+
+void DessineLaSalleFixe(NkRender3D *r3d, const Rendu &r) {
+    for (const Rendu::Fixe &f : r.fixes) {
+        NkDrawCall3D dc;
+        dc.mesh = f.mesh;
+        dc.transform = NkMat4f::Identity();
+        dc.aabb = f.aabb;
+        dc.castShadow = false;
+        dc.receiveShadow = g_recoitDesOmbres;
+        dc.tint = f.teinte;
+        dc.metallic = 0.f;
+        dc.roughness = 0.9f;   // celle de `Boite`
+        r3d->Submit(dc);
     }
 }
 
@@ -604,6 +699,7 @@ void DessineLesObjets(NkRender3D *r3d, const Rendu &r, const Piece &p, const Eta
         const NkVec3f c(base.x, base.y + float(o.fiche.hauteur / 2), base.z);
         dc.aabb = {{c.x - rayon, c.y - rayon, c.z - rayon}, {c.x + rayon, c.y + rayon, c.z + rayon}};
         dc.castShadow = false;
+        dc.receiveShadow = g_recoitDesOmbres;
         dc.tint = teinte;
         dc.metallic = 0.f;
         dc.roughness = 0.8f;
@@ -627,7 +723,7 @@ void DessineLeRayon(NkRender3D *r3d, NkMeshSystem *meshes, const EtatMain &main)
     BoiteAlignee(r3d, meshes, main.bout.x, main.bout.y, main.bout.z, 0.025, 0.025, 0.025, teinte);
 }
 
-void DessineLaScene(NkRenderer *renderer, NkICommandBuffer *cmd, const Oeil &oeil, const Rendu &r, const Piece &p,
+void DessineLaScene(NkRenderer *renderer, NkICommandBuffer *cmd, const Oeil &oeil, Rendu &r, const Piece &p,
                     const EtatMain &main) {
     NkRender3D *r3d = renderer->GetRender3D();
     NkMeshSystem *meshes = renderer->GetMeshSystem();
@@ -648,7 +744,7 @@ void DessineLaScene(NkRenderer *renderer, NkICommandBuffer *cmd, const Oeil &oei
     NkSceneContext sctx;
     sctx.camera = NkCamera3D(cd);
     sctx.time = 0.f;
-    r3d->SetIBLStrength(0.8f);
+    r3d->SetIBLStrength(r.ibl);
     NkLightDesc haut;
     haut.type = NkLightType::NK_DIRECTIONAL;
     haut.direction = {-0.3f, -1.f, -0.4f};
@@ -664,12 +760,19 @@ void DessineLaScene(NkRenderer *renderer, NkICommandBuffer *cmd, const Oeil &oei
     bas.castShadow = false;
     sctx.lights.PushBack(bas);
 
+    const double a = MaintenantUs();
     r3d->BeginScene(sctx);
-    DessineLaSalle(r3d, meshes, p.cotes, p.murs);
-    DessineLesObjets(r3d, r, p, main);
-    vr51::DessinerLesPanneaux(r3d, meshes, r.panneaux);
-    DessineLeRayon(r3d, meshes, main);
+    if (!r.rien) {
+        if (r.fusion) DessineLaSalleFixe(r3d, r);
+        else DessineLaSalle(r3d, meshes, p.cotes, p.murs);
+        DessineLesObjets(r3d, r, p, main);
+        vr51::DessinerLesPanneaux(r3d, meshes, r.panneaux);
+        DessineLeRayon(r3d, meshes, main);
+    }
+    const double b = MaintenantUs();
     if (auto *graph = renderer->GetRenderGraph()) graph->Execute(cmd);
+    r.usSoumission += b - a;
+    r.usGraphe += MaintenantUs() - b;
 }
 
 // Les deux yeux dans leurs cibles, puis (avec une fenêtre) côte à côte à l'écran.
@@ -683,7 +786,9 @@ void DessineLaScene(NkRenderer *renderer, NkICommandBuffer *cmd, const Oeil &oei
 // devenait un cube d'un mètre). La capture de contrôle est dans MESURES.md.
 bool RendLesYeux(Rendu &r, const Oeil yeux[2], const Piece &p, const EtatMain &main, uint8 *pixels[2]) {
     if (!r.base->BeginFrame()) return false;
-    for (int e = 0; e < 2; ++e) {
+    r.usSoumission = 0.0;
+    r.usGraphe = 0.0;
+    for (int e = 0; e < r.yeuxRendus; ++e) {
         NkICommandBuffer *cmd = r.commandes[e];
         cmd->Reset();
         if (!cmd->Begin()) {
@@ -755,14 +860,22 @@ bool Ouvre(Ouvert &o, const Reglages &g, const Piece &p, NkWindow *fenetre, bool
     const uint32 echelle = fenetre != nullptr ? 1000u : uint32(g.echelle);
     const uint32 largeur = info.views[0].recommendedWidth * echelle / 1000u;
     const uint32 hauteur = info.views[0].recommendedHeight * echelle / 1000u;
-    if (largeur == 0 || hauteur == 0 || !OuvreLeRendu(o.rendu, fenetre, largeur, hauteur) ||
+    if (largeur == 0 || hauteur == 0 || !OuvreLeRendu(o.rendu, g, fenetre, largeur, hauteur) ||
         !CreeLesChaines(*o.session, largeur, hauteur, o.chaines) || (exigerMinuteur && !o.rendu.minuteurOk)) {
         std::fprintf(stderr, "[Salle] aucun rendu%s disponible\n", exigerMinuteur ? " ou aucun minutage GPU" : "");
         return false;
     }
     if (!ChargeLesModeles(o.rendu, g, p)) return false;
+    o.rendu.fusion = !g.sansFusion;
+    o.rendu.ibl = float(g.ibl) / 1000.f;
+    g_recoitDesOmbres = !g.sansReception;
+    o.rendu.yeuxRendus = g.unOeil ? 1 : 2;
     {
         std::string erreur;
+        if (!PrepareLaSalleFixe(o.rendu, p, erreur)) {
+            std::fprintf(stderr, "[Salle] %s\n", erreur.c_str());
+            return false;
+        }
         if (!vr51::PreparerLesPanneaux(o.rendu.scene->GetMeshSystem(), p.panneaux, o.rendu.panneaux, erreur)) {
             std::fprintf(stderr, "[Salle] %s\n", erreur.c_str());
             return false;
@@ -927,8 +1040,11 @@ int Relever(const char *fichier, const Reglages &g, const Piece &p) {
     const vr51::Corps corps = CorpsDeDepart(g, p.cotes);
     const EtatMain main;
     auto rien = [](const Vues &) {};
-    const double periodeUs = 1e6 / double(g.cadence);
-    std::fprintf(stderr, "[Salle] cadence imposee %d images/s, %d trames\n", g.cadence, g.trames);
+    const double periodeUs = g.cadence > 0 ? 1e6 / double(g.cadence) : 0.0;
+    if (g.cadence > 0) std::fprintf(stderr, "[Salle] cadence imposee %d images/s, %d trames\n", g.cadence, g.trames);
+    else std::fprintf(stderr, "[Salle] sans cadence imposee (images enchainees), %d trames\n", g.trames);
+    std::fprintf(stderr, "[Salle] %d oeil(s) rendu(s), salle fixe %s\n", o.rendu.yeuxRendus,
+                 o.rendu.fusion ? "fusionnee (D13)" : "boite par boite");
     struct Ligne {
         int trame;
         double gpuUs, cpuUs;
@@ -998,6 +1114,160 @@ int Relever(const char *fichier, const Reglages &g, const Piece &p) {
     return bien ? 0 : 1;
 }
 
+// ------------------------------------------------------------------------------------------------
+// Le coût de la stéréo (décision D12). Les conditions sont mesurées en alternance dans le même processus :
+// la fréquence de la carte graphique intégrée dérive d'un passage à l'autre (jusqu'à 1,7 fois en S2), mais
+// pas d'un bloc de douze trames à son voisin. L'ordre est inversé un tour sur deux pour que la dérive ne
+// favorise pas toujours la même condition.
+// ------------------------------------------------------------------------------------------------
+
+struct Condition {
+    const char *nom;
+    int yeux;      // 1 ou 2 yeux dessinés
+    bool rien;     // rien de soumis au moteur : ce que coûte une image vide
+    bool fusion;   // salle fixe fusionnée (D13) ou boîte par boîte
+};
+
+struct Mesure {
+    double gpu, cpu, soumission, graphe;   // microsecondes
+};
+
+// Une condition, une suite de trames : les premières (échauffement) ne sont pas gardées, le moteur refait ses
+// caches quand la condition change. Faux si une trame échoue ou si une mesure GPU est inutilisable.
+bool UnBloc(Ouvert &o, const vr51::Corps &corps, const Piece &p, const EtatMain &main, int echauffement, int trames,
+            double periodeUs, int &numero, std::vector<Mesure> &mesures) {
+    auto rien = [](const Vues &) {};
+    const double depart = MaintenantUs() + periodeUs;
+    for (int i = 0; i < echauffement + trames; ++i) {
+        AttendJusque(depart + double(i) * periodeUs);
+        const double a = MaintenantUs();
+        const bool ok = UneTrame(o, corps, p, main, numero, nullptr, nullptr, true, rien);
+        const double b = MaintenantUs();
+        if (!ok) return false;
+        const double gpu = LitLeTempsGpu(o.rendu, numero);
+        ++numero;
+        if (gpu < 0.0) return false;
+        if (i >= echauffement) mesures.push_back({gpu, b - a, o.rendu.usSoumission, o.rendu.usGraphe});
+    }
+    return true;
+}
+
+std::vector<double> Colonne(const std::vector<Mesure> &m, double Mesure::*champ) {
+    std::vector<double> v;
+    v.reserve(m.size());
+    for (const Mesure &x : m) v.push_back(x.*champ);
+    return v;
+}
+
+int Cout(const char *fichier, const Reglages &g, const Piece &p) {
+    Ouvert o;
+    if (!Ouvre(o, g, p, nullptr, true)) return 1;
+    const vr51::Corps corps = CorpsDeDepart(g, p.cotes);
+    const EtatMain main;
+    const Condition conditions[] = {{"stereo", 2, false, false},        {"mono", 1, false, false},
+                                    {"stereo-vide", 2, true, false},    {"mono-vide", 1, true, false},
+                                    {"stereo-fusion", 2, false, true},  {"mono-fusion", 1, false, true}};
+    const int n = int(sizeof conditions / sizeof conditions[0]);
+    const int echauffementBloc = 3;
+    const double periodeUs = g.cadence > 0 ? 1e6 / double(g.cadence) : 0.0;
+    std::fprintf(stderr, "[Salle] cout : %d conditions, %d tours, blocs de %d trames (+%d d'echauffement), %s\n", n, g.tours,
+                 g.bloc, echauffementBloc, g.cadence > 0 ? "cadence imposee" : "images enchainees");
+    if (g.cadence > 0) std::fprintf(stderr, "[Salle] cadence imposee %d images/s\n", g.cadence);
+
+    // mesures[condition][tour]
+    std::vector<std::vector<std::vector<Mesure>>> mesures(size_t(n), std::vector<std::vector<Mesure>>(size_t(g.tours)));
+    int numero = 0;
+    bool bien = true;
+    {
+        std::vector<Mesure> jetees;   // l'échauffement général : compilation des nuanceurs, caches
+        o.rendu.yeuxRendus = 2;
+        o.rendu.rien = false;
+        o.rendu.fusion = false;
+        bien = UnBloc(o, corps, p, main, kEchauffement, 0, periodeUs, numero, jetees);
+    }
+    for (int tour = 0; tour < g.tours && bien; ++tour) {
+        for (int k = 0; k < n && bien; ++k) {
+            const int c = (tour % 2 == 0) ? k : n - 1 - k;
+            o.rendu.yeuxRendus = conditions[c].yeux;
+            o.rendu.rien = conditions[c].rien;
+            o.rendu.fusion = conditions[c].fusion;
+            bien = UnBloc(o, corps, p, main, echauffementBloc, g.bloc, periodeUs, numero, mesures[size_t(c)][size_t(tour)]);
+        }
+        if (bien) std::fprintf(stderr, "[Salle] tour %d sur %d fait\n", tour + 1, g.tours);
+    }
+    if (bien) {
+        std::FILE *f = vr51::Ouvrir(fichier, "wb");   // "wb" : fins de ligne LF
+        if (f == nullptr) {
+            bien = false;
+        } else {
+            for (int c = 0; c < n; ++c) {
+                for (int tour = 0; tour < g.tours; ++tour) {
+                    int trame = 0;
+                    for (const Mesure &m : mesures[size_t(c)][size_t(tour)]) {
+                        std::fprintf(f, "condition : %s, tour : %d, trame : %d, gpu : %lld, cpu : %lld, soumission : %lld, graphe : %lld\n",
+                                     conditions[c].nom, tour + 1, ++trame, std::llround(m.gpu), std::llround(m.cpu),
+                                     std::llround(m.soumission), std::llround(m.graphe));
+                    }
+                }
+            }
+            std::fclose(f);
+        }
+    }
+    if (bien) {
+        std::fprintf(stderr, "[Salle] resultats dans %s\n", fichier);
+        std::vector<double> gpuMed(static_cast<size_t>(n));
+        std::vector<double> cpuMed(static_cast<size_t>(n));
+        for (int c = 0; c < n; ++c) {
+            std::vector<Mesure> tout;
+            for (const std::vector<Mesure> &t : mesures[size_t(c)]) tout.insert(tout.end(), t.begin(), t.end());
+            const std::vector<double> gpu = Colonne(tout, &Mesure::gpu), cpu = Colonne(tout, &Mesure::cpu);
+            gpuMed[size_t(c)] = Percentile(gpu, 0.5);
+            cpuMed[size_t(c)] = Percentile(cpu, 0.5);
+            std::fprintf(stderr, "[Salle] %-13s %zu trames : GPU mediane %7.3f ms (p95 %7.3f) ; CPU mediane %7.3f ms (p95 %7.3f) ; "
+                         "soumission %6.3f ms ; graphe %6.3f ms ; GPU par tour :",
+                         conditions[c].nom, tout.size(), gpuMed[size_t(c)] / 1000.0, Percentile(gpu, 0.95) / 1000.0,
+                         cpuMed[size_t(c)] / 1000.0, Percentile(cpu, 0.95) / 1000.0,
+                         Percentile(Colonne(tout, &Mesure::soumission), 0.5) / 1000.0,
+                         Percentile(Colonne(tout, &Mesure::graphe), 0.5) / 1000.0);
+            for (const std::vector<Mesure> &t : mesures[size_t(c)]) {
+                std::fprintf(stderr, " %.2f", Percentile(Colonne(t, &Mesure::gpu), 0.5) / 1000.0);
+            }
+            std::fprintf(stderr, "\n");
+        }
+        // Les rapports, avec le nombre de tours où ils vont dans le même sens (comparaison deux à deux, au
+        // sein d'un même tour : le bruit entre tours ne compte pas).
+        auto tourParTour = [&](int a, int b, const char *nom, const char *unite) {
+            int dansLeSens = 0;
+            std::vector<double> rapports;
+            for (int tour = 0; tour < g.tours; ++tour) {
+                const double x = Percentile(Colonne(mesures[size_t(a)][size_t(tour)], &Mesure::gpu), 0.5);
+                const double y = Percentile(Colonne(mesures[size_t(b)][size_t(tour)], &Mesure::gpu), 0.5);
+                if (x > y) ++dansLeSens;
+                if (y > 0.0) rapports.push_back(x / y);
+            }
+            std::fprintf(stderr, "[Salle] rapport %s : GPU %.3f ms contre %.3f ms, soit %.2f fois (+%.3f ms) ; "
+                         "tour par tour : %s plus lent dans %d tours sur %d, rapport de %.2f a %.2f %s\n",
+                         nom, gpuMed[size_t(a)] / 1000.0, gpuMed[size_t(b)] / 1000.0, gpuMed[size_t(a)] / gpuMed[size_t(b)],
+                         (gpuMed[size_t(a)] - gpuMed[size_t(b)]) / 1000.0, conditions[a].nom, dansLeSens, g.tours,
+                         rapports.empty() ? 0.0 : *std::min_element(rapports.begin(), rapports.end()),
+                         rapports.empty() ? 0.0 : *std::max_element(rapports.begin(), rapports.end()), unite);
+        };
+        tourParTour(0, 1, "stereo / mono, scene entiere, salle boite par boite", "fois");
+        tourParTour(2, 3, "stereo / mono, rien de dessine", "fois");
+        tourParTour(4, 5, "stereo / mono, salle fusionnee", "fois");
+        tourParTour(0, 2, "scene entiere / image vide, en stereo, boite par boite", "fois");
+        tourParTour(4, 2, "scene entiere / image vide, en stereo, fusionnee", "fois");
+        tourParTour(0, 4, "boite par boite / fusionnee, en stereo", "fois");
+        tourParTour(1, 5, "boite par boite / fusionnee, en mono", "fois");
+        std::fprintf(stderr, "[Salle] CPU stereo : %.3f ms boite par boite, %.3f ms fusionnee ; mono : %.3f ms contre %.3f ms\n",
+                     cpuMed[0] / 1000.0, cpuMed[4] / 1000.0, cpuMed[1] / 1000.0, cpuMed[5] / 1000.0);
+    } else {
+        std::fprintf(stderr, "[Salle] ECHEC (trame refusee, mesure GPU invalide ou fichier non ecrit), recommencer\n");
+    }
+    Ferme(o);
+    return bien ? 0 : 1;
+}
+
 std::string NomDe(const Piece &p, int i) { return i < 0 ? std::string("le sol") : p.objets[size_t(i)].fiche.nom; }
 
 void DitLeRelache(const Piece &p, const vr51::Relache &r, std::FILE *journal) {
@@ -1045,7 +1315,7 @@ int Jouer(const Reglages &g, Piece &p) {
     vr51::SonPlace son;
     if (!p.sons.empty()) {
         std::string erreurSon;
-        if (son.Ouvrir(false, erreurSon) && son.Demarrer(p.sons, erreurSon)) {
+        if (son.Ouvrir(false, erreurSon, g.hrtf) && son.Demarrer(p.sons, erreurSon)) {
             std::fprintf(stderr, "[Salle] son : %zu source(s), pilote %s, %d Hz\n", p.sons.size(), son.NomDuPilote(),
                          son.FrequenceEchantillonnage());
         } else {
@@ -1545,12 +1815,18 @@ int Son(const char *chemin, const Reglages &g, const Piece &p) {
     }
     vr51::SonPlace son;
     std::string erreur;
-    if (!son.Ouvrir(true, erreur) || !son.Demarrer({src}, erreur)) {
+    if (!son.Ouvrir(true, erreur, g.hrtf) || !son.Demarrer({src}, erreur)) {
         std::fprintf(stderr, "[Salle] son : %s\n", erreur.c_str());
         std::fclose(f);
         return 1;
     }
     Journal(f, "moteur audio : pilote %s, %d Hz, rendu hors ligne\n", son.NomDuPilote(), son.FrequenceEchantillonnage());
+    Journal(f, "filtre de tete (HRTF) : %s\n",
+            son.Filtre() == vr51::SonPlace::FiltreDeTete::Aucun
+                ? "non"
+                : (son.Filtre() == vr51::SonPlace::FiltreDeTete::Moteur
+                       ? "oui, jeu synthetique du moteur (tete spherique, 128 echantillons, 36 azimuts, 9 elevations), tel quel"
+                       : "oui, meme jeu, avec les sources placees dans le repere de la tete (D15)"));
     Journal(f, "source %s en (x %.3f, y %.3f, z %.3f) : ton %.1f Hz, rythme %.1f par seconde, volume %.2f, distances %.2f a %.2f m\n",
             src.nom.c_str(), src.x, src.y, src.z, src.frequence, src.rythme, src.volume, src.distanceMin, src.distanceMax);
 
@@ -1597,8 +1873,14 @@ int Son(const char *chemin, const Reglages &g, const Piece &p) {
     Journal(f, "repetabilite : deuxieme mesure de la reference, gauche %.5f, droite %.5f (ecart %.3f %%)\n", rg2, rd2,
             100.0 * std::fabs(std::sqrt(rg2 * rg2 + rd2 * rd2) - std::sqrt(rg * rg + rd * rd)) / std::sqrt(rg * rg + rd * rd));
 
-    Journal(f, "%-9s %7s %8s  %9s %9s  %9s %9s  %8s %8s\n", "famille", "dist m", "azim deg", "att. G", "att. D", "mes. G",
-            "mes. D", "niveau %", "angle deg");
+    Journal(f, "%-9s %7s %8s  %9s %9s  %9s %9s  %8s %8s  %8s %6s\n", "famille", "dist m", "azim deg", "att. G", "att. D", "mes. G",
+            "mes. D", "niveau %", "angle deg", "retard", "corr");
+    struct Resultat {
+        double mg, md;
+        int retard;
+        double correlation;
+    };
+    std::vector<Resultat> resultats;
     double pireNiveau = 0.0, pireAngle = 0.0;
     int silencesOk = 0, silences = 0;
     int cotesJustes = 0, cotes = 0;
@@ -1607,8 +1889,10 @@ int Son(const char *chemin, const Reglages &g, const Piece &p) {
     for (const PoseSon &q : poses) {
         const vr51::Vec3 avant{-std::sin(vr51::Radians(q.lacetDeg)), 0.0, -std::cos(vr51::Radians(q.lacetDeg))};
         son.PlacerAuditeur(q.position, avant, {0.0, 1.0, 0.0});
-        double mg = 0.0, md = 0.0;
-        if (!son.Mesurer(mg, md)) continue;
+        double mg = 0.0, md = 0.0, correlation = 0.0;
+        int retard = 0;
+        if (!son.Mesurer(mg, md, nullptr, &retard, &correlation)) continue;
+        resultats.push_back({mg, md, retard, correlation});
         const vr51::Niveaux att = vr51::NiveauxAttendus(q.position, q.lacetDeg, src);
         const double ag = att.gauche * echelle, ad = att.droite * echelle;
         const double distance = vr51::Longueur(vr51::Vec3{src.x, src.y, src.z} - q.position);
@@ -1636,13 +1920,31 @@ int Son(const char *chemin, const Reglages &g, const Piece &p) {
             if (glob > dernierNiveau * 1.001) decroit = false;
             dernierNiveau = glob;
         }
-        Journal(f, "%-9s %7.2f %8.1f  %9.5f %9.5f  %9.5f %9.5f  %8s %8s\n", q.famille, distance, azimut, ag, ad, mg, md, niveau,
-                angle);
+        Journal(f, "%-9s %7.2f %8.1f  %9.5f %9.5f  %9.5f %9.5f  %8s %8s  %8d %6.3f\n", q.famille, distance, azimut, ag, ad, mg, md,
+                niveau, angle, retard, correlation);
     }
     Journal(f, "cote juste : %d positions sur %d ; niveau qui ne remonte jamais quand on s'eloigne : %s ; "
                "silence au-dela de la distance maximale : %d sur %d\n",
             cotesJustes, cotes, decroit ? "oui" : "NON", silencesOk, silences);
     Journal(f, "pire ecart de niveau %.1f %% ; pire ecart d'angle gauche/droite %.1f degres\n", pireNiveau, pireAngle);
+    // Devant et derrière : à 2 m, quatre positions symétriques deux à deux par rapport à la ligne des oreilles
+    // (la source à 45 degrés devant et à 135 degrés derrière, du même côté). Les six dernières poses sont les
+    // « autour » de tours[] = -135, -90, -45, 45, 90, 135 ; le regard reste vers l'avant (-z). L'azimut de la
+    // source vu de l'auditeur est l'opposé du tour : le tour de 45 met la source à -45 (devant à gauche), celui
+    // de 135 à -135 (derrière à gauche) ; le tour de -135 la met à +135 et celui de -45 à +45 (à droite).
+    if (resultats.size() >= 6 && poses.size() >= 6 && std::strcmp(poses[poses.size() - 1].famille, "autour") == 0) {
+        const size_t n0 = resultats.size() - 6;
+        const struct {
+            const char *nom;
+            size_t devant, derriere;
+        } paires[2] = {{"source a gauche (azimuts -45 et -135)", n0 + 3, n0 + 5}, {"source a droite (azimuts 45 et 135)", n0 + 2, n0 + 0}};
+        for (const auto &pr : paires) {
+            const Resultat &a = resultats[pr.devant], &b = resultats[pr.derriere];
+            const double ga = std::sqrt(a.mg * a.mg + a.md * a.md), gb = std::sqrt(b.mg * b.mg + b.md * b.md);
+            Journal(f, "devant/derriere, %s : niveaux G %.5f D %.5f contre G %.5f D %.5f (global %+.2f %%) ; retard %d contre %d echantillons\n",
+                    pr.nom, a.mg, a.md, b.mg, b.md, ga > 0.0 ? 100.0 * (gb / ga - 1.0) : 0.0, a.retard, b.retard);
+        }
+    }
     son.Fermer();
     std::fclose(f);
     return 0;
@@ -1681,6 +1983,19 @@ int nkmain(const NkEntryState &state) {
         else if (a == "--sans-objets") g.sansObjets = true;
         else if (a == "--sans-panneaux") g.sansPanneaux = true;
         else if (a == "--sans-son") g.sansSon = true;
+        else if (a == "--sans-fusion") g.sansFusion = true;
+        else if (a == "--un-oeil") g.unOeil = true;
+        else if (a == "--hrtf") g.hrtf = vr51::SonPlace::FiltreDeTete::Moteur;
+        else if (a == "--hrtf-tete") g.hrtf = vr51::SonPlace::FiltreDeTete::Tete;
+        else if (a == "--qualite" && suite) g.qualite = std::atoi(args[++i].c_str());
+        else if (a == "--sans-ombres") g.sansOmbres = true;
+        else if (a == "--sans-effets") g.sansEffets = true;
+        else if (a == "--forward") g.forwardSimple = true;
+        else if (a == "--ibl" && suite) g.ibl = std::atoi(args[++i].c_str());
+        else if (a == "--sans-hdr") g.sansHdr = true;
+        else if (a == "--sans-reception") g.sansReception = true;
+        else if (a == "--bloc" && suite) g.bloc = std::atoi(args[++i].c_str());
+        else if (a == "--tours" && suite) g.tours = std::atoi(args[++i].c_str());
         else if (a == "--source" && suite) g.source = args[++i];
         else if (a == "--ipd" && suite) g.ipd = float(std::atof(args[++i].c_str()));
         else if (a == "--yeux" && suite) g.yeux = float(std::atof(args[++i].c_str()));
@@ -1702,9 +2017,9 @@ int nkmain(const NkEntryState &state) {
     if (mode == "jouer" && !std::any_of(args.begin(), args.end(), [](const std::string &s) { return s == "--trames"; })) {
         g.trames = 0;   // sans fin
     }
-    if (!bon || g.echelle < 100 || g.echelle > 2000 || g.cadence < 1 || g.trames < 0 || g.ipd <= 0.f || g.ipd > 0.2f ||
-        g.fenetreL < 320 || g.fenetreH < 240) {
-        std::fprintf(stderr, "usage : voir l'en-tete de src/piece/salle.cpp (modes : jouer, souris, capturer, releve, scenario, son)\n");
+    if (!bon || g.echelle < 100 || g.echelle > 2000 || g.cadence < 0 || g.trames < 0 || g.ipd <= 0.f || g.ipd > 0.2f ||
+        g.fenetreL < 320 || g.fenetreH < 240 || g.bloc < 1 || g.tours < 1 || g.qualite > 5 || g.ibl < 0 || g.ibl > 4000 || (g.hrtf != vr51::SonPlace::FiltreDeTete::Aucun && mode != "son" && mode != "jouer") || (g.unOeil && mode != "releve")) {
+        std::fprintf(stderr, "usage : voir l'en-tete de src/piece/salle.cpp (modes : jouer, souris, capturer, releve, cout, scenario, son)\n");
         return 2;
     }
     Piece p;
@@ -1713,6 +2028,7 @@ int nkmain(const NkEntryState &state) {
     if (mode == "souris") return VerifierLaSouris(g, p);
     if (mode == "capturer") return Capturer(args[2].c_str(), g, p);
     if (mode == "releve") return Relever(args[2].c_str(), g, p);
+    if (mode == "cout") return Cout(args[2].c_str(), g, p);
     if (mode == "son") return Son(args[2].c_str(), g, p);
     if (mode == "scenario") {
         if (g.sansObjets) {
@@ -1721,6 +2037,6 @@ int nkmain(const NkEntryState &state) {
         }
         return Scenario(args[2].c_str(), g, p);
     }
-    std::fprintf(stderr, "usage : voir l'en-tete de src/piece/salle.cpp (modes : jouer, souris, capturer, releve, scenario, son)\n");
+    std::fprintf(stderr, "usage : voir l'en-tete de src/piece/salle.cpp (modes : jouer, souris, capturer, releve, cout, scenario, son)\n");
     return 2;
 }
