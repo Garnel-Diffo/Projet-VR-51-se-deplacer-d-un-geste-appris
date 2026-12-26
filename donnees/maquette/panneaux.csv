@@ -10,3 +10,5 @@ nom,x_m,y_m,z_m,lacet_deg,largeur_m,hauteur_lettre_m,alignement,fond,encre,texte
 commandes,5.92,1.90,-1.30,-90,2.2,0.09,gauche,#10151c,#fafafa,COMMANDES||↑ ↓ : AVANCER, RECULER|← → : TOURNER DE 30°|CLIC DROIT TENU : SAISIR|J ET L : FAIRE PIVOTER|RELÂCHER : POSER
 # Sur le tableau du mur du fond : ce que sont ces valeurs. Lisible a partir de quelques metres seulement.
 etat,3.00,1.70,-5.95,0,2.4,0.18,centre,#10151c,#fafafa,MAQUETTE|D'ESSAI|VALEURS|ESTIMÉES
+# Meme panneau que dans la salle estimee, plus loin sur le mur de droite que les commandes, apres la fenetre.
+reconnaissance,5.92,1.90,-4.80,-90,1.7,0.09,gauche,#10151c,#fafafa,RECONNAISSANCE||PAS ENCORE MESURÉE|AUCUNE DONNÉE RÉELLE

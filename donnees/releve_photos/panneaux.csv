@@ -9,3 +9,9 @@ commandes,7.22,1.90,-4.00,-90,2.6,0.12,gauche,#10151c,#fafafa,COMMANDES||↑ ↓
 # Il est a 8 cm du mur : le tableau et son cadre sortent de 5,5 cm (voir ElementMuralTraverse).
 # Des lettres de 20 cm : depuis l'entree (9,3 m) elles font plus de 1,5 pixel par cellule (test_panneau).
 etat,3.65,1.90,-9.92,0,2.4,0.20,centre,#10151c,#fafafa,SALLE ESTIMÉE|NON MESURÉE
+# Ce que la reconnaissance de gestes donne, sur le mur de droite, plus loin dans l'allee que les commandes :
+# on se tourne vers la droite pour le lire. Sa ligne est faite pour etre reecrite par le module d'evaluation
+# (ml/evaluation.py) a partir de l'evaluation par personne laissee de cote ; tant qu'il n'y a pas de donnees
+# reelles elle dit qu'il n'y a rien a lire, et elle n'affiche JAMAIS un chiffre qui n'est pas mesure.
+# Au plus 25 caracteres par ligne et 6 lignes (la largeur et la hauteur de la planche).
+reconnaissance,7.22,1.90,-7.60,-90,2.6,0.12,gauche,#10151c,#fafafa,RECONNAISSANCE||PAS ENCORE MESURÉE|AUCUNE DONNÉE RÉELLE

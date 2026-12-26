@@ -8,7 +8,7 @@
 //
 // Le texte est écrit en UTF-8 ; il est mis en capitales à la lecture (« é » devient « É »). Les
 // caractères pris en charge sont ceux que le français d'une consigne demande : les lettres (avec
-// é è ê ë à â ä î ï ô ö ù û ü ç œ), les chiffres, la ponctuation . , : ; ! ? ' " - + = / ( ) < > _ °
+// é è ê ë à â ä î ï ô ö ù û ü ç œ), les chiffres, la ponctuation . , : ; ! ? ' " - + = / ( ) < > _ ° %
 // et les quatre flèches ← → ↑ ↓. Tout autre caractère est refusé à la lecture du fichier, avec le
 // numéro de ligne : on ne dessine pas un carré à la place d'une lettre qu'on ne sait pas faire.
 //

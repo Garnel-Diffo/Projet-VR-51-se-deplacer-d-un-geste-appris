@@ -80,7 +80,7 @@ int main() {
             "les minuscules, accentuées ou non, passent en capitales");
 
     // --- La police -------------------------------------------------------------------------
-    const std::u32string connus = U"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:;!?'\"-+=/()<>_°←→↑↓ÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ";
+    const std::u32string connus = U"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:;!?'\"-+=/()<>_°%←→↑↓ÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ";
     bool tousTrouves = true;
     for (char32_t c : connus) {
         Glyphe g;
