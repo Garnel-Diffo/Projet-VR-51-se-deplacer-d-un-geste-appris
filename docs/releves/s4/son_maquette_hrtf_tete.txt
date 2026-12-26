@@ -1,0 +1,35 @@
+moteur audio : pilote Null, 48000 Hz, rendu hors ligne
+filtre de tete (HRTF) : oui, meme jeu, avec les sources placees dans le repere de la tete (D15)
+source balise en (x 3.000, y 1.700, z -5.900) : ton 440.0 Hz, rythme 2.0 par seconde, volume 0.80, distances 1.00 a 12.00 m
+reference (a 2 m, face a la source) : gauche 0.25054, droite 0.25054 ; echelle moteur/modele 0.70952
+pulsation : sur 20 fenetres de 50 ms, niveau de 0.00863 a 0.54995 (le son pulse)
+repetabilite : deuxieme mesure de la reference, gauche 0.25051, droite 0.25051 (ecart 0.014 %)
+famille    dist m azim deg     att. G    att. D     mes. G    mes. D  niveau % angle deg    retard   corr
+distance     0.51      0.0    0.50171   0.50171    0.43641   0.43641     -13.0     +0.0         0  1.000
+distance     1.00      0.0    0.49922   0.49922    0.43981   0.43981     -11.9     +0.0         0  1.000
+distance     2.00      0.0    0.25054   0.25054    0.25301   0.25301      +1.0     +0.0         0  1.000
+distance     3.00      0.0    0.16714   0.16714    0.17407   0.17407      +4.1     +0.0         0  1.000
+distance     4.00      0.0    0.12539   0.12539    0.13251   0.13251      +5.7     +0.0         0  1.000
+distance     6.00      0.0    0.08361   0.08361    0.08953   0.08953      +7.1     +0.0         0  1.000
+distance     8.00      0.0    0.06271   0.06271    0.06675   0.06675      +6.4     +0.0         0  1.000
+distance    12.00      0.0    0.00000   0.00000    0.00000   0.00000         -        -         0  0.000
+distance    13.00      0.0    0.00000   0.00000    0.00000   0.00000         -        -         0  0.000
+regard       2.00   -150.0    0.35432   0.00000    0.25274   0.17993     -12.4    +35.4        17  0.995
+regard       2.00   -120.0    0.35432   0.00000    0.25315   0.13029     -19.6    +27.2        31  0.986
+regard       2.00    -90.0    0.35432   0.00000    0.25201   0.11022     -22.4    +23.6        40  0.973
+regard       2.00    -45.0    0.32735   0.13559    0.25356   0.14410     -17.7     +7.1        27  0.984
+regard       2.00      0.0    0.25054   0.25054    0.25260   0.25260      +0.8     +0.0         0  1.000
+regard       2.00     45.0    0.13559   0.32735    0.16144   0.25336     -15.2    -10.0       -22  0.992
+regard       2.00     90.0    0.00000   0.35432    0.11055   0.25143     -22.5    -23.7       -40  0.990
+regard       2.00    120.0    0.00000   0.35432    0.13028   0.25272     -19.8    -27.3       -31  0.989
+regard       2.00    150.0    0.00000   0.35432    0.16092   0.25327     -15.3    -32.4       -22  0.992
+autour       2.00    135.0    0.00000   0.35432    0.14412   0.25269     -17.9    -29.7       -27  0.982
+autour       2.00     90.0    0.00000   0.35432    0.11040   0.25109     -22.6    -23.7       -39  0.976
+autour       2.00     45.0    0.13559   0.32735    0.16190   0.25461     -14.8    -10.0       -22  0.993
+autour       2.00    -45.0    0.32735   0.13559    0.25270   0.14439     -17.9     +7.2        27  0.989
+autour       2.00    -90.0    0.35432   0.00000    0.25419   0.11197     -21.6    +23.8        39  0.979
+autour       2.00   -135.0    0.35432   0.00000    0.25375   0.16187     -15.1    +32.5        22  0.993
+cote juste : 14 positions sur 14 ; niveau qui ne remonte jamais quand on s'eloigne : NON ; silence au-dela de la distance maximale : 2 sur 2
+pire ecart de niveau 22.6 % ; pire ecart d'angle gauche/droite 35.4 degres
+devant/derriere, source a gauche (azimuts -45 et -135) : niveaux G 0.25270 D 0.14439 contre G 0.25375 D 0.16187 (global +3.42 %) ; retard 27 contre 22 echantillons
+devant/derriere, source a droite (azimuts 45 et 135) : niveaux G 0.16190 D 0.25461 contre G 0.14412 D 0.25269 (global -3.59 %) ; retard -22 contre -27 echantillons

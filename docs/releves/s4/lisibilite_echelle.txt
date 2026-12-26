@@ -1,0 +1,40 @@
+# Lisibilite du panneau `etat` depuis l'entree, salle estimee, selon la taille de l'image rendue
+# commande : salle capturer ech_N.png --depot <depot> --piece donnees/releve_photos --echelle N 2> ech_N.err
+#            python outils/mesurer_panneau.py ech_N.png ech_N.err   (machine A, 2026-12-26)
+
+### echelle 1000 (millièmes de la taille recommandée)
+capture ech_1000.png : 1280 x 720, 640 x 720 par œil ; seuil 128
+œil gauche commandes : hors de l'image
+œil gauche etat : cellule 1.70 x 1.83 px ; 1771/1771 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 254, éteintes 23
+           cadre du texte : prévu (256.0, 132.6) - (387.9, 172.9) ; mesuré (256, 133) - (388, 173) ; écarts gauche/haut/droite/bas +0.0 +0.4 +0.1 +0.1 px
+œil droit  commandes : hors de l'image
+œil droit  etat : cellule 1.70 x 1.83 px ; 1771/1771 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 254, éteintes 23
+           cadre du texte : prévu (252.2, 132.6) - (384.1, 172.9) ; mesuré (252, 133) - (384, 173) ; écarts gauche/haut/droite/bas -0.2 +0.4 -0.1 +0.1 px
+
+### echelle 850 (millièmes de la taille recommandée)
+capture ech_850.png : 1088 x 612, 544 x 612 par œil ; seuil 128
+œil gauche commandes : hors de l'image
+œil gauche etat : cellule 1.44 x 1.55 px ; 1771/1771 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 254, éteintes 23
+           cadre du texte : prévu (217.6, 112.7) - (329.7, 146.9) ; mesuré (218, 113) - (330, 147) ; écarts gauche/haut/droite/bas +0.4 +0.3 +0.3 +0.1 px
+œil droit  commandes : hors de l'image
+œil droit  etat : cellule 1.44 x 1.55 px ; 1771/1771 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 254, éteintes 23
+           cadre du texte : prévu (214.4, 112.7) - (326.5, 146.9) ; mesuré (214, 113) - (326, 147) ; écarts gauche/haut/droite/bas -0.4 +0.3 -0.5 +0.1 px
+
+### echelle 700 (millièmes de la taille recommandée)
+capture ech_700.png : 896 x 504, 448 x 504 par œil ; seuil 128
+œil gauche commandes : hors de l'image
+œil gauche etat : cellule 1.19 x 1.28 px ; 1771/1771 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 254, éteintes 23
+           cadre du texte : prévu (179.2, 92.8) - (271.5, 121.0) ; mesuré (179, 93) - (275, 125) ; écarts gauche/haut/droite/bas -0.2 +0.2 +3.5 +4.0 px
+œil droit  commandes : hors de l'image
+œil droit  etat : cellule 1.19 x 1.28 px ; 1771/1771 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 254, éteintes 23
+           cadre du texte : prévu (176.5, 92.8) - (268.9, 121.0) ; mesuré (173, 93) - (269, 125) ; écarts gauche/haut/droite/bas -3.5 +0.2 +0.1 +4.0 px
+
+### echelle 500 (millièmes de la taille recommandée)
+capture ech_500.png : 640 x 360, 320 x 360 par œil ; seuil 128
+œil gauche commandes : hors de l'image
+œil gauche etat : cellule 0.85 x 0.91 px ; 1771/1771 cellules dans l'image ; retrouvées 95.0 % (allumées 84.6 %, éteintes 97.6 %) ; luminance allumées 218, éteintes 29
+           cadre du texte : prévu (128.0, 66.3) - (193.9, 86.4) ; mesuré (124, 63) - (197, 90) ; écarts gauche/haut/droite/bas -4.0 -3.3 +3.1 +3.6 px
+œil droit  commandes : hors de l'image
+œil droit  etat : cellule 0.85 x 0.91 px ; 1771/1771 cellules dans l'image ; retrouvées 95.0 % (allumées 86.2 %, éteintes 97.2 %) ; luminance allumées 222, éteintes 30
+           cadre du texte : prévu (126.1, 66.3) - (192.1, 86.4) ; mesuré (123, 63) - (196, 90) ; écarts gauche/haut/droite/bas -3.1 -3.3 +3.9 +3.6 px
+

@@ -1,0 +1,17 @@
+# Le panneau `reconnaissance` (S4), relu dans une capture, a 3 m de face (machine A, 2026-12-26)
+# salle estimee : salle capturer rec_rp.png --depuis 3.65,-7.6,-90 ; maquette : --depuis 3.0,-4.8,-90
+
+### salle estimee
+capture rec_rp.png : 1280 x 720, 640 x 720 par œil ; seuil 128
+œil gauche reconnaissance : cellule 2.71 x 2.97 px ; 4879/4879 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 239, éteintes 22
+           cadre du texte : prévu (120.0, 59.0) - (447.3, 178.4) ; mesuré (117, 59) - (447, 182) ; écarts gauche/haut/droite/bas -3.0 +0.0 -0.3 +3.6 px
+œil droit  reconnaissance : cellule 2.71 x 2.97 px ; 4879/4879 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 239, éteintes 22
+           cadre du texte : prévu (109.7, 59.0) - (437.6, 178.4) ; mesuré (106, 59) - (438, 182) ; écarts gauche/haut/droite/bas -3.7 +0.0 +0.4 +3.6 px
+
+### maquette
+capture rec_mq.png : 1280 x 720, 640 x 720 par œil ; seuil 128
+œil gauche reconnaissance : cellule 2.51 x 2.77 px ; 4879/4879 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 239, éteintes 22
+           cadre du texte : prévu (162.6, 51.9) - (463.2, 163.0) ; mesuré (159, 52) - (463, 166) ; écarts gauche/haut/droite/bas -3.6 +0.1 -0.2 +3.0 px
+œil droit  reconnaissance : cellule 2.51 x 2.77 px ; 4879/4879 cellules dans l'image ; retrouvées 100.0 % (allumées 100.0 %, éteintes 100.0 %) ; luminance allumées 239, éteintes 22
+           cadre du texte : prévu (149.9, 51.9) - (451.1, 163.0) ; mesuré (146, 52) - (451, 166) ; écarts gauche/haut/droite/bas -3.9 +0.1 -0.1 +3.0 px
+

@@ -1,0 +1,14 @@
+[Salle] dossier de la piece : donnees/releve_photos
+[Salle] cotes : longueur 10.000, largeur 7.300, hauteur 3.030 m
+[Salle] 66 elements sur les murs
+[Salle] 2 panneaux de texte
+[Salle] 1 sources de son
+[Salle] 140 objets dans le catalogue, disposition vérifiée
+[Salle] salle fixe fusionnee : 212 boites en 31 maillages (une teinte chacun), 2544 triangles
+[Salle] 640 x 720 par oeil, ipd demande 0.0630 m
+[Salle] cadence imposee 4 images/s, 60 trames
+[Salle] 2 oeil(s) rendu(s), salle fixe fusionnee (D13)
+[Salle] 60 trames relevees dans C:/andbuild12/res/s4/final/releve_photos_fusion_1.txt
+[Salle] GPU : mediane 77.602 ms, p95 80.160 ms
+[Salle] CPU : mediane 10.498 ms, p95 24.278 ms
+[Salle] ecart des yeux lu dans les vues : 0.06300 m (demande 0.06300 m)

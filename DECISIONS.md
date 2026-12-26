@@ -267,4 +267,123 @@ distance, le silence tombe à la distance maximale ; mais le niveau s'écarte du
 
 **Limite.** Le moteur ne distingue pas devant et derrière (une source derrière sonne à 90 degrés de
 côté), et personne n'a écouté la sortie réelle : la mesure porte sur le rendu en tampon du même moteur.
-Le filtre de tête (HRTF) n'a pas été essayé.
+Le filtre de tête (HRTF) n'avait pas été essayé : voir D15 (S4).
+
+## S4 (21 - 27 décembre 2026)
+
+### D12. Comment mesurer le coût de la stéréo ? (prise le 26 décembre, A)
+
+**Problème.** Le cadre demande « le coût de la stéréo mesuré » : combien coûtent deux yeux de plus qu'un.
+Les mesures de S2 et S3 (`salle releve`, 4 images par seconde imposées) donnaient jusqu'à 1,7 fois
+d'écart d'un passage à l'autre pour la **même** scène : comparer deux passages, l'un en stéréo et l'autre
+avec un seul œil, aurait mesuré l'état de la carte graphique, pas la stéréo.
+
+**Options.**
+- **A. Deux programmes ou deux passages** : un en stéréo, un en mono, comparés.
+- **B. Plusieurs conditions dans le même processus**, en alternance par petits blocs de trames, l'ordre
+  des conditions inversé un tour sur deux (`salle cout`) : deux yeux contre un œil, scène entière contre
+  image vide, salle boîte par boîte contre fusionnée (D13).
+
+**Choix : B.**
+
+**Raison.** Dans un même processus, les deux conditions voient la même carte dans le même état ; en
+alternant par blocs de 12 trames, une dérive lente (échauffement) touche les deux de la même façon, et
+l'ordre inversé un tour sur deux annule ce qui reste. On sépare aussi le coût fixe d'une image vide du
+dessin de la scène. Les images s'enchaînent sans cadence imposée (`--cadence 0`) : à 4 images par seconde
+la carte se repose entre deux images, ce qui donnait 78,5 ms de GPU là où elle donne 39 ms occupée
+en permanence, plus proche de ce que demande un casque.
+
+**Résultat** (`MESURES.md`) : deux yeux coûtent **2,00 fois** un œil (1,97 à 2,05 selon le tour ; 1,98 et
+2,04 sur deux autres passages ; 2,00 sur la maquette), soit environ +20 ms de GPU sur 39 ; le dessin de la
+scène est 94 % du temps.
+
+**Limite.** Une seule machine (A) ; le **temps absolu** d'un processus à l'autre varie encore (39,3 puis 45,4
+puis 40,7 ms pour la même salle), seul le rapport entre conditions est protégé ; la mesure est celle du GPU
+(requêtes de minutage DirectX 11), pas le délai de bout en bout.
+
+### D13. Quelle optimisation ? Fusionner la salle fixe (prise le 26 décembre, A)
+
+**Problème.** La salle fixe est dessinée par **212 boîtes** (murs, joints du carrelage, éléments muraux,
+mètre virtuel), chacune soumise séparément pour chaque œil : 424 appels de dessin par image avant même
+les objets. Le programme enregistrait 4,9 ms de graphe de dessin sur 9,7 ms de CPU.
+
+**Options.**
+- **A. Dessin instancié** (`SubmitInstanced` du moteur, 128 instances au plus par appel) : un appel par
+  groupe, mais une teinte par instance et une limite de 128 à gérer.
+- **B. Fusionner au chargement** les boîtes de même teinte en un seul maillage (`src/piece/salle_fixe.hpp`,
+  `boites.hpp`, sans le moteur donc testables) : **31 maillages** au lieu de 212 boîtes, les mêmes 2 544
+  triangles.
+- **C. Ne rien changer** : le moteur élimine déjà ce qui est hors du champ de vue (`aabb` de chaque appel).
+
+**Choix : B.** Raison : la salle ne bouge pas, la teinte est un réglage de l'appel de dessin (une teinte
+par maillage suffit), et le gain ne dépend d'aucune limite d'instances. Les objets (140), qui peuvent
+être saisis et déplacés, restent dessinés un par un.
+
+**Vérifié, pas seulement supposé.** (1) `tests/cpp/test_boites.cpp` (48 contrôles) : rien de perdu, même
+aire, chaque boîte à sa place. (2) Comparaison d'image : 7 pixels sur 921 600 diffèrent de plus de 16
+niveaux. (3) Elle a trouvé un vrai défaut de ma première version : les triangles étaient dans le sens
+inverse de celui du moteur (la face avant est celle vue **dans le sens des aiguilles d'une montre**,
+constaté par un plafond blanc et un sol sombre), corrigé et testé.
+
+**Résultat** (`MESURES.md`) : le CPU de l'image stéréo passe de **9,7 à 5,8 ms, de 19,6 à 10,1 et de 17,4
+à 9,0** (de -39 % à -49 %), l'enregistrement du graphe de dessin est divisé par 2 environ ; **le GPU ne
+bouge pas** (39,3 contre 39,2 ms).
+
+**Limite, dite sans détour.** Cette optimisation n'avance pas vers les 13,9 ms de GPU qu'il faudrait pour 72
+images par seconde : elle libère du CPU. Le GPU est le goulot (voir D14).
+
+### D14. Que faire du temps GPU ? (prise le 26 décembre, A)
+
+**Problème.** Après D13, il reste 39 ms de GPU pour 13,9 ms de budget. Qu'est-ce qui le fait baisser ?
+
+**Options essayées** (`MESURES.md`, un processus chacune, `salle cout`) : les ombres, les particules et
+l'animation, l'éclairage direct simple, deux préréglages de qualité, l'éclairage ambiant, l'image
+intermédiaire en 8 bits, la réception des ombres par les surfaces : **aucun ne change le GPU** (38,6 à
+39,7 ms) ; un préréglage est même plus lent (44,3 ms). Retirer les 140 objets fait gagner 30 %.
+Dessiner une image plus petite est la seule action qui compte : -33 % à 70 % de la taille, -67 % à 50 %.
+
+**Choix : ne rien changer au réglage par défaut** (la taille d'image recommandée par le système, 100 %),
+et garder `--echelle` comme outil de mesure.
+
+**Raison.** À 70 %, le texte du panneau `etat` vu depuis l'entrée tombe à 1,19 pixel par cellule : encore
+lu à 100 % par le programme, mais sous les 1,5 pixel que D10 s'est donnés ; à 50 % il se défait (0,85 pixel,
+95 % lu). Gagner du GPU en perdant la lisibilité que nous avons mesurée en S3 serait défaire D10. Une vraie
+réponse demande de grossir le texte des panneaux en même temps que de réduire l'image (une lettre de 20 cm
+à 28 cm pour garder 1,7 pixel à 70 %), donc de refaire la mise en page de `etat` ; c'est à décider avec
+l'étude (S5), où on saura si un casque réel change ce critère.
+
+**Limite.** Les tailles n'ont été mesurées qu'une fois proprement : les répétitions suivantes sont tombées
+dans un état de la carte instable (52 à 121 ms pour la même taille de 100 %) et sont écartées
+(`docs/releves/s4/perturbes/`). Les valeurs de -33 % et -67 % sont donc des ordres de grandeur.
+
+### D15. Le filtre de tête (HRTF) : essayé et comparé (prise le 26 décembre, A)
+
+**Problème.** L'encadrant a demandé d'essayer le filtre de tête et de comparer : S3 ne l'avait pas fait.
+
+**Options.**
+- **A. Niveaux gauche et droite seulement** (S3, D11) : le moteur règle le niveau de chaque oreille.
+- **B. Le filtre synthétique du moteur tel quel** (`--hrtf`) : retard et ombre de la tête sphérique.
+- **C. Le même, avec la tête prise en compte de notre côté** (`--hrtf-tete`).
+
+**Ce que la mesure a trouvé** (`MESURES.md`, mêmes 24 positions que D11, plus le retard entre oreilles).
+1. **B est faux pour un casque** : le moteur calcule l'azimut du filtre dans le repère du **monde** et ignore
+   l'orientation de l'auditeur (source publique `NkAudioEngineCore.cpp`, `atan2(dx, -dz)`). Quand on
+   tourne la tête sur place, les deux oreilles reçoivent la même chose : le côté est juste dans 6
+   positions sur 14, contre 14 sur 14 sans filtre. Le même défaut sur les deux salles.
+2. **C le corrige** : l'auditeur du moteur reste à l'origine, tourné vers -z, et chaque source est placée
+   dans le repère de la tête (`DansLeRepereDeLaTete`, testé). Côté juste : 14 sur 14.
+3. **Ce que le filtre ajoute** : un retard entre les oreilles (39 à 40 échantillons, 0,83 ms, à 90
+   degrés) et une oreille opposée qui n'est pas muette (7 dB plus bas environ).
+
+**Choix : A reste le réglage par défaut de `salle jouer` ; C est disponible** (`--hrtf-tete`) et à
+essayer par des personnes à l'écoute en S5.
+
+**Raison.** A est vérifié dans tous ses chiffres (14 sur 14, 8 % d'écart de niveau) et ne dépend d'aucun
+défaut connu. C est mesuré correct sur ce qu'un programme peut mesurer, mais **personne n'a écouté** : on ne
+sait pas s'il est mieux perçu, et son retard dépasse de 27 % celui d'une tête de 8,75 cm (cause non
+vérifiée). Ne pas le mettre par défaut sur la foi d'une mesure que l'oreille n'a pas confirmée.
+
+**Limite.** Seul le jeu synthétique du moteur (tête sphérique, sans pavillon) a été essayé, pas un jeu mesuré
+(`.nkhrtf`) : il ne donne pas de repère devant/derrière, comme attendu. Le retard est mesuré sur un ton
+pur, donc à une période près. Le défaut B est à signaler au moteur : il se corrige là-bas en faisant
+tourner `dx` et `dz` par l'orientation de l'auditeur avant `atan2`.

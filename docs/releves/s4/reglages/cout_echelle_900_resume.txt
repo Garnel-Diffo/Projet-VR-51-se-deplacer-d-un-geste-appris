@@ -1,0 +1,24 @@
+[Salle] dossier de la piece : donnees/releve_photos
+[Salle] cotes : longueur 10.000, largeur 7.300, hauteur 3.030 m
+[Salle] 66 elements sur les murs
+[Salle] 2 panneaux de texte
+[Salle] 1 sources de son
+[Salle] 140 objets dans le catalogue, disposition vérifiée
+[Salle] salle fixe fusionnee : 212 boites en 31 maillages (une teinte chacun), 2544 triangles
+[Salle] 576 x 648 par oeil, ipd demande 0.0630 m
+[Salle] cout : 6 conditions, 3 tours, blocs de 12 trames (+3 d'echauffement), images enchainees
+[Salle] resultats dans C:/andbuild12/res/s4/final/cout_echelle_900.txt
+[Salle] stereo        36 trames : GPU mediane  33.713 ms (p95  33.851) ; CPU mediane   9.888 ms (p95  12.785) ; soumission  0.135 ms ; graphe  4.898 ms ; GPU par tour : 33.71 33.74 33.71
+[Salle] mono          36 trames : GPU mediane  16.875 ms (p95  17.017) ; CPU mediane   4.670 ms (p95   7.121) ; soumission  0.070 ms ; graphe  2.311 ms ; GPU par tour : 16.84 16.94 16.89
+[Salle] stereo-vide   36 trames : GPU mediane   2.037 ms (p95   2.122) ; CPU mediane   2.253 ms (p95   4.048) ; soumission  0.002 ms ; graphe  0.397 ms ; GPU par tour : 2.02 2.05 2.03
+[Salle] mono-vide     36 trames : GPU mediane   0.993 ms (p95   1.027) ; CPU mediane   0.535 ms (p95   1.290) ; soumission  0.001 ms ; graphe  0.183 ms ; GPU par tour : 0.98 1.00 0.99
+[Salle] stereo-fusion 36 trames : GPU mediane  33.617 ms (p95  35.001) ; CPU mediane   7.185 ms (p95  10.697) ; soumission  0.079 ms ; graphe  2.915 ms ; GPU par tour : 33.73 33.68 33.56
+[Salle] mono-fusion   36 trames : GPU mediane  16.628 ms (p95  16.863) ; CPU mediane   2.815 ms (p95   4.944) ; soumission  0.041 ms ; graphe  1.463 ms ; GPU par tour : 16.73 16.69 16.58
+[Salle] rapport stereo / mono, scene entiere, salle boite par boite : GPU 33.713 ms contre 16.875 ms, soit 2.00 fois (+16.837 ms) ; tour par tour : stereo plus lent dans 3 tours sur 3, rapport de 1.99 a 2.00 fois
+[Salle] rapport stereo / mono, rien de dessine : GPU 2.037 ms contre 0.993 ms, soit 2.05 fois (+1.044 ms) ; tour par tour : stereo-vide plus lent dans 3 tours sur 3, rapport de 2.05 a 2.06 fois
+[Salle] rapport stereo / mono, salle fusionnee : GPU 33.617 ms contre 16.628 ms, soit 2.02 fois (+16.989 ms) ; tour par tour : stereo-fusion plus lent dans 3 tours sur 3, rapport de 2.02 a 2.02 fois
+[Salle] rapport scene entiere / image vide, en stereo, boite par boite : GPU 33.713 ms contre 2.037 ms, soit 16.55 fois (+31.676 ms) ; tour par tour : stereo plus lent dans 3 tours sur 3, rapport de 16.44 a 16.68 fois
+[Salle] rapport scene entiere / image vide, en stereo, fusionnee : GPU 33.617 ms contre 2.037 ms, soit 16.50 fois (+31.580 ms) ; tour par tour : stereo-fusion plus lent dans 3 tours sur 3, rapport de 16.41 a 16.68 fois
+[Salle] rapport boite par boite / fusionnee, en stereo : GPU 33.713 ms contre 33.617 ms, soit 1.00 fois (+0.096 ms) ; tour par tour : stereo plus lent dans 2 tours sur 3, rapport de 1.00 a 1.00 fois
+[Salle] rapport boite par boite / fusionnee, en mono : GPU 16.875 ms contre 16.628 ms, soit 1.01 fois (+0.248 ms) ; tour par tour : mono plus lent dans 3 tours sur 3, rapport de 1.01 a 1.02 fois
+[Salle] CPU stereo : 9.888 ms boite par boite, 7.185 ms fusionnee ; mono : 4.670 ms contre 2.815 ms

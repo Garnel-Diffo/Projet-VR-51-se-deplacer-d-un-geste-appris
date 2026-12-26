@@ -9,14 +9,14 @@ question mesurée : un réseau reconnaît-il les gestes d'une personne qu'il n'a
 
 Un geste mal reconnu **ne déplace rien**, plutôt qu'un déplacement faux.
 
-## Où en est le projet (jalon 3 sur 6)
+## Où en est le projet (jalon 4 sur 6)
 
 | Jalon | Objectif du cadre | Notre part du sujet | État |
 |-------|-------------------|---------------------|------|
 | S1 (30 nov. - 6 déc.) | `docs/PIECE.md` ; pièce vide aux cotes ; tête et deux yeux ; temps d'image par membre | prétraitement des traces Python et C++ identique et testé, protocole | prétraitement fait et testé ; pièce, deux yeux et temps d'image livrés en retard, avec S2 (le temps d'image de B reste à mesurer) |
 | S2 (7 - 13 déc.) | cinq objets chargés, saisis, posés ; déplacement ; protocole de l'étude | déplacement classique, manette virtuelle vérifiée | programme `salle` (objets, saisie, pose, déplacement) sur la maquette et sur la salle estimée d'après photos, protocole (`docs/protocole-etude.md`), vérification de la souris brute (D1) ; mesures de la salle au ruban à faire |
 | S3 (14 - 20 déc.) | panneau lisible, son placé | enregistreur de gestes, essai à blanc | panneaux de texte et son placé faits et mesurés sur la maquette et la salle estimée (positions estimées, `src/interface/`, D10 et D11) ; enregistreur de gestes et essai à blanc : pas encore |
-| S4 (21 - 27 déc.) | coût de la stéréo, une optimisation mesurée | collecte, entraînement, passage avant C++ | à faire |
+| S4 (21 - 27 déc.) | coût de la stéréo, une optimisation mesurée | collecte, entraînement, passage avant C++ | coût de la stéréo mesuré (deux yeux = 2,00 fois un œil, `salle cout`, D12) ; salle fixe fusionnée : CPU de l'image divisé par 2, GPU inchangé, 39 ms contre 13,9 ms voulus (D13, D14) ; filtre de tête essayé : défaut du moteur trouvé et contourné (D15) ; panneau « reconnaissance » prêt à recevoir l'évaluation de B ; la mesure sur la machine de B, la collecte, l'entraînement et le passage avant C++ : pas encore |
 | S5 (28 déc. - 3 janv.) | la pièce se garde et se recharge ; passation de l'étude | rejet, délai mesuré, passation | à faire |
 | S6 (4 - 10 janv.) | paquet, essai de la personne servie, vidéo, rapport, `v1.0` | étude finale | à faire |
 
@@ -46,8 +46,9 @@ python outils/lancer_les_tests.py --exiger-cpp
 
 Le script lance les tests Python, puis compile et lance les tests C++ : le prétraitement (le même
 vecteur que Python, à `1e-9` près, voir `docs/architecture.md`), les cotes, le déplacement, les
-objets (saisie, pose, supports), les panneaux de texte (police, mise en page, lisibilité) et le modèle
-du son placé. Aucun de ces tests n'a besoin du kit du moteur.
+objets (saisie, pose, supports), les panneaux de texte (police, mise en page, lisibilité), le modèle
+du son placé (et le repère de la tête) et les boîtes de la salle fusionnées (rien de perdu, même aire,
+bon sens des triangles). Aucun de ces tests n'a besoin du kit du moteur.
 Sans `--exiger-cpp`, l'absence de compilateur est signalée « NON TESTÉ » (ni succès, ni échec).
 
 ### L'application dans le simulateur
@@ -75,8 +76,9 @@ visé, le déplacer ; J et L : le faire pivoter ; relâcher : le poser. Échap :
 Le panneau des commandes est sur le mur de droite (tourner de 3 pas vers la droite pour le lire), celui
 du fond sur le tableau ; la balise sonore pulse à côté du tableau. `--sans-panneaux` et `--sans-son` les
 retirent.
-Les autres modes (capture, relevé du temps d'image, scénario du jalon, vérification de la souris
-brute, mesure du son placé) et les vérifications faites sont dans [`src/piece/README.md`](src/piece/README.md).
+Les autres modes (capture, relevé du temps d'image, **coût de la stéréo** `salle cout`, scénario du
+jalon, vérification de la souris brute, mesure du son placé, avec ou sans filtre de tête) et les
+vérifications faites sont dans [`src/piece/README.md`](src/piece/README.md).
 
 ### Le kit du moteur (version)
 

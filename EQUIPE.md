@@ -13,12 +13,12 @@ dans son module, questions sur ses propres commits). Les deux membres lisent le 
 
 | Module | Dossier | Responsable | Contenu | Jalon |
 |--------|---------|-------------|---------|-------|
-| Pièce | `src/piece/` | A | salle aux cotes, mètre virtuel, tête et deux yeux (écart interpupillaire réglable), mesure du temps d'image | S1 |
+| Pièce | `src/piece/` | A | salle aux cotes, mètre virtuel, tête et deux yeux (écart interpupillaire réglable), mesure du temps d'image, coût de la stéréo (`salle cout`) et fusion de la salle fixe | S1, S4 |
 | Reconnaissance | `src/geste/`, `tests/cpp/` | A | prétraitement des traces, passage avant du réseau, rejet | S1, S4, S5 |
 | Déplacements | `src/interaction/deplacement/` | A | déplacement classique, manette virtuelle, enregistreur de gestes, déplacement par geste | S2, S3, S5 |
-| Objets | `src/interaction/objets/`, `outils/modeler_objets.py` | A (changement proposé le 11 décembre, voir plus bas) | cinq objets chargés depuis des fichiers, saisis, posés, déplacés, sauvegarde et rechargement de la pièce | S2, S5 |
-| Interface et son | `src/interface/`, `outils/mesurer_panneau.py` | B (changement proposé le 18 décembre, voir plus bas) | panneau lisible dans l'espace, son placé | S3 |
-| Apprentissage | `ml/`, `outils/valider_donnees.py` | B | validateur de données, entraînement Python, évaluation par personne laissée de côté | S1, S4 |
+| Objets | `src/interaction/objets/`, `outils/modeler_objets.py` | A (changement du 11 décembre, confirmé par B le 20 décembre, voir plus bas) | cinq objets chargés depuis des fichiers, saisis, posés, déplacés, sauvegarde et rechargement de la pièce | S2, S5 |
+| Interface et son | `src/interface/`, `outils/mesurer_panneau.py` | A (changement du 18 décembre, confirmé par B le 20 décembre, voir plus bas) | panneau lisible dans l'espace, son placé, filtre de tête essayé | S3, S4 |
+| Apprentissage | `ml/`, `outils/valider_donnees.py` | B | validateur de données, entraînement Python, évaluation par personne laissée de côté, texte du panneau « reconnaissance » | S1, S4 |
 | Étude et collecte | `docs/protocole-enregistrement.md`, `docs/consentement.md`, `docs/plan-evaluation.md`, `docs/ETUDE.md`, `donnees/` | B | protocole écrit avant la première passation, consentements, suivi des personnes | S1, S2, S5 |
 
 Le prétraitement Python (`ml/pretraitement.py`) est écrit par A avec le prétraitement C++ : les deux
@@ -43,8 +43,7 @@ l'objectif de l'étude (le protocole, `docs/protocole-etude.md`) et A a écrit l
 que le déplacement : la saisie et la pose partagent avec lui la visée, le repère et la pièce
 (`src/interaction/geometrie.hpp`). Celui qui a écrit un module le défend à la soutenance : il est donc
 plus juste que les objets soient à A. B garde l'interface et le son (S3), l'apprentissage et l'étude.
-**À confirmer par B**, dans un commit qui modifie ce fichier (ou à refuser, en disant pourquoi).
-confirmé par B le 20 décembre 2026.
+Confirmé par B le 20 décembre 2026 (commit `f30e925`).
 
 **Changement proposé par A le 18 décembre 2026 : le module Interface et son passe de B à A.** En S3,
 le panneau et le son se branchent dans le rendu et la boucle de `src/piece/salle.cpp` (la session du
@@ -52,5 +51,12 @@ simulateur, la caméra de chaque œil, la tête qui place l'auditeur), qui est l
 a écrits avec les modes qui les vérifient (`salle capturer`, `salle son`, `outils/mesurer_panneau.py`).
 Celui qui a écrit un module le défend à la soutenance : il est plus juste qu'il soit à A. B garde
 l'apprentissage (`ml/`, validateur, évaluation par personne laissée de côté), l'étude et la collecte.
-**À confirmer par B**, dans un commit qui modifie ce fichier (ou à refuser, en disant pourquoi).
-confirmé par B le 20 décembre 2026.
+Confirmé par B le 20 décembre 2026 (commit `f30e925`).
+
+## Ce qui touche les deux modules (S4)
+
+Le panneau « reconnaissance » (`donnees/*/panneaux.csv`, ligne `reconnaissance`) montre dans la salle le
+résultat de l'évaluation par personne laissée de côté. **Le panneau, sa place, sa mise en page et sa
+lisibilité sont à A** (module Interface). **Le texte qu'il affiche est fabriqué par `ml/evaluation.py`**, à B
+(module Apprentissage) : tant qu'il n'y a pas de données réelles, le texte dit « PAS ENCORE MESURÉE » et
+aucun chiffre ne s'affiche.

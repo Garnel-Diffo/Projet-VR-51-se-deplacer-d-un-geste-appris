@@ -188,11 +188,211 @@ dépasse pas 0,9 degré. **Limite constatée** : devant et derrière ne se disti
 exactement derrière donne un côté numériquement indéterminé, nous n'avons mesuré que ±135 et ±150
 degrés, qui sonnent comme 90). Le son réel dans `salle jouer` n'a pas été écouté.
 
+## Le coût de la stéréo (décision D12, S4)
+
+Méthode : `salle cout fichier.txt --depot <dépôt> --piece donnees/releve_photos --cadence 0` (sans fenêtre,
+640 x 720 par œil, les images s'enchaînent sans attente). Le programme mesure **six conditions dans le
+même processus**, par blocs de 12 trames après 3 d'échauffement, 5 tours, l'ordre des conditions inversé un
+tour sur deux : `stereo` (deux yeux, salle dessinée boîte par boîte, comme avant), `mono` (l'œil gauche
+seulement), `stereo-vide` et `mono-vide` (aucun objet soumis : le coût fixe d'une image), `stereo-fusion` et
+`mono-fusion` (la salle fixe fusionnée, décision D13). Le temps GPU vient des requêtes de minutage de
+DirectX 11, comme pour les autres lignes de ce fichier. Machine A, 2026-12-26.
+Fichiers : `docs/releves/s4/cout_*.txt` (une ligne par trame) et `*_resume.txt` (le résumé du programme).
+
+| Salle, passage | Deux yeux (ms) | Un œil (ms) | Rapport (plage sur les tours) | Image vide, deux yeux / un œil (ms) | Rapport |
+|----------------|----------------|-------------|-------------------------------|-------------------------------------|---------|
+| Estimée, passage 1 | 39,291 | 19,616 | 2,00 (1,97 à 2,05) | 2,486 / 1,214 | 2,05 |
+| Estimée, passage 2 | 45,350 | 22,892 | 1,98 (1,96 à 2,13) | 2,847 / 1,394 | 2,04 |
+| Estimée, passage 3 | 40,691 | 19,980 | 2,04 (2,01 à 2,09) | 2,536 / 1,242 | 2,04 |
+| Maquette | 26,835 | 13,431 | 2,00 (1,96 à 2,88) | 2,511 / 1,221 | 2,06 |
+
+(Médianes de 60 trames par condition, GPU, salle dessinée boîte par boîte ; les trois passages de la salle
+estimée sont à quelques minutes d'écart.)
+
+**Ce que ça dit.** (1) **Deux yeux coûtent deux fois un œil**, à 2 ou 4 % près, dans les quatre séries, sur
+la salle estimée comme sur la maquette : aucune part du travail n'est partagée entre les deux yeux dans ce
+moteur (chaque œil a sa cible, son tampon de commandes et son passage). (2) Le coût fixe d'une image vide
+est petit (2,5 ms pour deux yeux) ; le dessin de la scène est la quasi-totalité du temps : 15,8 fois
+l'image vide, soit **94 % des 39,3 ms**. (3) Sur la salle estimée, la scène sans ses 140 objets coûte 28,1
+ms au lieu de 39,6 : les objets en prennent 29 % (`essai_sans_objets`, un seul essai).
+
+**Ce que ça ne dit pas.** (1) Les 39,3 ms ne sont **pas** les 77,6 ms du relevé à 4 images par seconde
+imposées (`MESURES.md`, section « Temps d'image ») : à cette cadence la carte graphique se repose entre deux
+images et travaille plus lentement ; ici elle est occupée en permanence. Les deux sont vrais pour leur
+protocole ; celui de `cout` est le plus proche d'un casque qui demande 72 images par seconde. (2) Le passage
+2 est 15 % plus lent que le passage 1 (45,4 contre 39,3 ms) : l'alternance dans le processus protège le
+**rapport** entre conditions (2,00 et 1,98), pas le temps absolu d'un processus à l'autre, qui change avec
+l'état de la carte (échauffement, autre programme). Donner un temps absolu = donner une plage : 39 à 45 ms.
+(3) 13,9 ms sont nécessaires pour 72 images par seconde ; nous en sommes à **2,8 à 3,3 fois** ce budget sur
+cette machine. (4) Une seule machine (A, carte HD 5500). Celle de B (HD 4000) est à mesurer par B. (5) Toutes
+les séries de cette semaine (coût, fusion, réglages du moteur) ont été prises **avec les deux panneaux
+`etat` et `commandes`** : le panneau `reconnaissance` (décision D15) a été ajouté après, et la salle
+estimée a donc maintenant un élément de plus qu'à la mesure.
+
+### Le coût de la stéréo sur la machine B (à remplir par B, S4)
+
+Même commande, trois passages, à quelques minutes d'écart, sur la machine B. Les cellules vides sont à
+remplir avec les chiffres des fichiers `*_resume.txt` (copiés dans `docs/releves/s4/`) : ne rien y mettre
+qui ne vienne pas d'une exécution.
+
+| Salle, passage | Deux yeux (ms) | Un œil (ms) | Rapport (plage sur les tours) | Image vide, deux yeux / un œil (ms) | Rapport | Date |
+|----------------|----------------|-------------|-------------------------------|-------------------------------------|---------|------|
+| Estimée, passage 1 | | | | | | |
+| Estimée, passage 2 | | | | | | |
+| Estimée, passage 3 | | | | | | |
+
+## L'optimisation de la salle fixe : une seule fusion au lieu de 212 appels de dessin (décision D13, S4)
+
+Avant : chaque boîte de la salle fixe (6 murs, les joints du carrelage, les 66 éléments muraux, le mètre
+virtuel : **212 boîtes**) est soumise une par une, pour chaque œil, à chaque image. Après : les boîtes de
+même teinte sont fusionnées au chargement en **31 maillages** (2 544 triangles, les mêmes). Mesure : les
+conditions `stereo` / `stereo-fusion` et `mono` / `mono-fusion` de `salle cout`, alternées dans le même
+processus (voir plus haut). Lire « avant » = boîte par boîte, « après » = fusionné.
+
+| Passage | Temps de CPU de l'image, deux yeux (ms) | Un œil (ms) | Enregistrement du graphe de dessin, deux yeux (ms) | GPU, deux yeux (ms) |
+|---------|------------------------------------------|-------------|------------------------------------------------------|---------------------|
+| Estimée, 1 | 9,661 -> 5,847 (-39 %) | 4,687 -> 2,166 (-54 %) | 4,869 -> 2,159 (-56 %) | 39,291 -> 39,192 |
+| Estimée, 2 | 19,622 -> 10,083 (-49 %) | 8,309 -> 3,750 (-55 %) | 9,136 -> 4,354 (-52 %) | 45,350 -> 47,914 |
+| Estimée, 3 | 17,446 -> 8,951 (-49 %) | 6,986 -> 3,480 (-50 %) | 8,670 -> 3,541 (-59 %) | 40,691 -> 39,952 |
+| Maquette (112 boîtes en 17 maillages) | 6,294 -> 3,450 (-45 %) | 2,983 -> 1,162 (-61 %) | 2,566 -> 0,850 (-67 %) | 26,835 -> 25,356 |
+
+**Ce que ça dit.** Le **CPU** de l'image est divisé par environ 2 (de -39 % à -49 % sur la salle estimée) dans
+les quatre séries ; l'écart entre passages (9,7 contre 19,6 ms avant) est celui de l'état de la machine, et
+le rapport avant/après tient. Le **GPU ne bouge pas** (39,29 contre 39,19 ms au passage 1 ; à +5,7 % au
+passage 2 et -1,8 % au passage 3, dans le bruit des passages) : **le goulot est dans le nombre de pixels
+dessinés, pas dans le nombre d'appels**. La fusion libère du CPU (2 à 10 ms par image) pour le reste du
+programme (les gestes, la reconnaissance), elle ne fait pas gagner de temps GPU.
+
+**Contrôle que l'image est la même.** `tests/cpp/test_boites.cpp` (48 contrôles) : aucune boîte perdue ni
+comptée deux fois, 24 sommets et 36 indices par boîte, même aire de triangles, chaque boîte à sa place dans
+son groupe. Et deux captures de la salle estimée, avec puis sans fusion (`salle capturer`, même position) :
+sur 921 600 pixels, **7 pixels** (isolés, sur des arêtes fines) diffèrent de plus de 16 niveaux ; 47 704
+pixels diffèrent d'**un seul** niveau ; l'écart moyen est de 0,036 niveau par canal ; la différence amplifiée 4
+fois est dans `docs/images/fusion_difference_x4.png`. Une première version, sans le bon sens des triangles,
+donnait un plafond blanc et un sol sombre (17,7 % des pixels à plus de 16 niveaux) : le moteur dessine
+comme face avant celle qu'on voit **dans le sens des aiguilles d'une montre** (constaté ainsi, pas lu dans
+une documentation) ; le test le vérifie maintenant.
+
+**Mesure à 4 images par seconde imposées** (continuité avec les lignes de la section « Temps d'image »,
+`salle releve`, 60 trames, `docs/releves/s4/releve_photos_*.txt`) :
+
+| Passage | Boîte par boîte : GPU / CPU (ms) | Fusionnée : GPU / CPU (ms) |
+|---------|----------------------------------|----------------------------|
+| 1 | 77,562 / 14,976 | 77,602 / 10,498 |
+| 2 | 84,169 / 13,789 | 79,204 / 12,636 |
+| 3 | 119,242 (passage perturbé, la carte a ralenti) / 15,380 | 79,103 / 9,386 |
+
+Le GPU est à 77 à 79 ms avec ou sans fusion, comme les 78,5 ms du 13 décembre ; le CPU baisse dans les trois
+paires (de 13,8 à 15,4 ms vers 9,4 à 12,6 ms). Un autre passage fusionné (121 ms de GPU) a aussi été
+perturbé et écarté : `docs/releves/s4/perturbes/`.
+
+## Ce qui n'a pas fait baisser le temps GPU (décision D14, S4)
+
+Chaque ligne est un processus de `salle cout --cadence 0 --bloc 8 --tours 3` ; le tableau donne la médiane de
+la condition `stereo-fusion` (deux yeux, salle fusionnée), en ms de GPU, 24 trames. Première série, faite
+d'une traite le 2026-12-26 entre 22 h 33 et 22 h 35 (`docs/releves/s4/reglages/essai_*`).
+
+| Réglage | GPU (ms) | Lecture |
+|---------|----------|---------|
+| aucun (référence) | 38,90 | |
+| sans le sous-système des ombres (`--sans-ombres`) | 39,11 | rien : aucun objet ne projette d'ombre |
+| sans ombres ni particules ni animation | 39,03 | rien |
+| éclairage direct simple (`--forward`) | 38,96 | rien |
+| préréglage de qualité 2 (`--qualite 2`) | 38,60 | rien |
+| préréglage de qualité 1 (`--qualite 1`) | 44,31 | **plus lent** (+14 %) |
+| éclairage ambiant à 0 ou à 0,4 (`--ibl`, deuxième série) | 39,72 et 39,57 contre 39,65 | rien |
+| image intermédiaire en 8 bits (`--sans-hdr`, deuxième série) | 39,55 contre 39,65 | rien |
+| surfaces qui ne reçoivent pas d'ombres (`--sans-reception`) | 39,9 ; 42,5 ; 51,3 | aucun gain sous la référence propre de 39,3 (la carte variait de 40 à 56 pendant l'essai) |
+| sans les 140 objets (`--sans-objets`) | 27,34 | -30 % : les objets pèsent ce poids |
+| **taille de l'image à 70 % (`--echelle 700`)** | **26,24** | **-33 %** |
+| **taille de l'image à 50 % (`--echelle 500`)** | **12,96** | **-67 %** |
+
+Les préréglages et les options du moteur ne changent rien au temps GPU : le dessin d'une image de 640 x 720
+par œil est limité par le travail **par pixel** du nuanceur du moteur, que nos réglages n'atteignent pas.
+La seule action trouvée est de **dessiner moins de pixels**.
+
+**Mais la taille de l'image coûte en lisibilité (D10).** Pour le panneau `etat` vu depuis l'entrée de la
+salle estimée (`salle capturer --echelle N`, puis `outils/mesurer_panneau.py`, 2026-12-26,
+`docs/releves/s4/lisibilite_echelle.txt`) :
+
+| Taille de l'image | Pixels par cellule (critère de D10 : 1,5) | Cellules relues à la bonne valeur |
+|-------------------|--------------------------------------------|-----------------------------------|
+| 100 % (640 x 720 par œil) | 1,70 x 1,83 | 100 % |
+| 85 % | 1,44 x 1,55 | 100 % |
+| 70 % | 1,19 x 1,28 | 100 % |
+| 50 % | 0,85 x 0,91 | 95 % (et le texte se défait) |
+
+À 70 %, le programme relit tout le texte mais le critère de 1,5 pixel n'est plus tenu : on gagne un tiers du
+GPU en perdant la marge de lisibilité que D10 s'était donnée. **Limite de ce tableau.** La première série
+est la seule où les 13 essais se suivent dans le même état de la carte. Les deux répétitions faites ensuite
+(trois fois chaque taille, ordres différents, `docs/releves/s4/perturbes/balayage_*`) sont inutilisables :
+la carte a donné de 52,6 à 121,2 ms pour la **même** taille de 100 % (la machine chauffait), et rejouer
+70 % et 50 % après une pause a donné 44,7 et 26,8 ms au lieu de 26,2 et 13,0. Les chiffres du tableau
+ci-dessus sont donc un ordre de grandeur d'une bonne passe, à refaire à froid, et pas une valeur sûre. Le
+rapport 2,00 entre deux yeux et un œil, lui, tient dans tous les passages, parce qu'il est mesuré dans le
+même processus.
+
+## Le filtre de tête (HRTF) essayé et comparé (décision D15, S4)
+
+Méthode : la même que pour le son placé (`salle son`, pilote `Null`, 48 000 Hz, 24 positions de l'auditeur
+autour de la balise), trois fois : sans filtre (comme en S3), avec le filtre de tête synthétique du moteur
+tel quel (`--hrtf`), et avec ce filtre et la tête prise en compte (`--hrtf-tete`, voir plus bas). Les
+journaux ont maintenant deux colonnes de plus : le **retard** de l'oreille droite sur la gauche, en
+échantillons (par intercorrélation entre -96 et +96 ; positif : le son arrive d'abord à gauche), et la
+**corrélation** de ce pic. Machine A, 2026-12-26, `docs/releves/s4/son_*_hrtf*.txt`. Le jeu de filtres est
+celui que fabrique le moteur (`GenerateSyntheticHrtf` : tête sphérique de 8,75 cm de rayon, 128
+échantillons, un azimut tous les 10 degrés, 9 élévations, sans pavillon d'oreille). Aucun jeu mesuré
+(`.nkhrtf`) n'est disponible.
+
+| Mesure (salle estimée) | Sans filtre | Filtre tel quel | Filtre, tête prise en compte |
+|------------------------|-------------|-----------------|------------------------------|
+| Côté juste (positions où le côté est défini) | 14 sur 14 | **6 sur 14** | 14 sur 14 |
+| Retard entre les oreilles à 90 degrés | sans objet (une oreille est muette) | 0 si la tête tourne ; 40 échantillons (0,83 ms) si on tourne autour de la source | 39 à 40 échantillons dans les deux cas |
+| Oreille opposée à 90 degrés (niveau, source à 2 m) | 0,000 (silence) | 0,106 à 0,108 si on tourne autour ; 0,251 (comme l'autre) si la tête tourne | 0,106 à 0,111 contre 0,246 à 0,252 à l'oreille proche |
+| Pire écart de niveau au modèle | 7,6 % | 24,9 % | 23,5 % |
+| Pire écart d'angle gauche/droite au modèle | 0,9 degré | 45,0 degrés | 35,5 degrés |
+| Devant (45 degrés) contre derrière (135 degrés), même côté : oreille opposée, retard | 0,099 contre 0,000 (derrière sonne comme à 90 degrés) ; 0 | 0,143 contre 0,158 ; 27 contre 22 échantillons | 0,140 contre 0,158 ; 27 contre 22 échantillons |
+
+**Ce que ça dit.**
+1. **Le moteur ignore l'orientation de la tête quand le filtre est actif.** Les 8 positions « regard »
+   (l'auditeur tourne sur place) donnent le même signal aux deux oreilles : 6 côtés justes sur 14. Dans les
+   sources publiques du moteur (`NkAudioEngineCore.cpp`, `atan2(dx, -dz)`), l'azimut du filtre est celui de
+   la source dans le repère du **monde**. Pour un casque, c'est un défaut sérieux : le son ne bougerait pas
+   quand on tourne la tête.
+2. **Contournement de notre côté** (`SonPlace::PlacerAuditeur`, option `--hrtf-tete`) : l'auditeur du moteur
+   reste à l'origine tourné vers -z, et chaque source est placée à `DansLeRepereDeLaTete(...)`
+   (`src/interface/son.cpp`, testé). Résultat : 14 côtés justes sur 14, et « regard » et « autour »
+   donnent les mêmes valeurs aux mêmes azimuts (40 échantillons de retard à 90 degrés dans les deux cas).
+3. **Ce que le filtre ajoute** : un **retard entre les oreilles** (jusqu'à 0,83 ms) et une oreille opposée
+   qui n'est **pas muette** (7 dB plus bas environ, au lieu du silence du modèle par niveaux) : c'est plus
+   proche d'une vraie tête. C'est aussi pourquoi les écarts au « modèle » augmentent : le modèle de
+   `son.cpp` coupe l'oreille opposée à 90 degrés, il ne représente pas ce que fait une tête.
+4. **Devant et derrière ne se distinguent toujours pas** : sans filtre, une source à 135 degrés sonne
+   comme à 90 degrés (oreille opposée à 0) ; avec le filtre, les deux positions donnent 5 échantillons de
+   retard et 0 à 6 % de niveau global d'écart (de +2,2 à +5,8 % et de -0,1 à -4,9 % d'un passage à l'autre,
+   sur le même programme), de l'ordre du pas de 10 degrés du jeu de filtres et de la variation entre deux
+   exécutions. Une tête sphérique sans pavillon n'en fait pas : c'est attendu, et ça demande un jeu mesuré.
+
+**Limites.** (1) Seul le jeu synthétique du moteur a été essayé ; (2) **personne n'a écouté** : rien ici ne
+dit que le rendu est meilleur à l'oreille, ni qu'il est agréable au casque ; (3) le retard est mesuré sur un
+ton pur de 440 Hz, donc connu à une période (109 échantillons) près : l'ordre de grandeur et le signe sont
+sûrs, la valeur exacte ne l'est pas ; (4) 40 échantillons font 0,83 ms, au-dessus des 0,66 ms que donne un
+rayon de 8,75 cm pour un son venant exactement de côté (27 % de plus) : le filtre passe-bas de l'oreille
+opposée retarde aussi la phase d'un ton à 440 Hz, ce qui l'explique peut-être, sans que nous l'ayons
+vérifié ;
+(5) une seule source par essai ; deux exécutions du même programme diffèrent de 1 à 3 % sur les niveaux
+(avec le filtre, le contrôle « le niveau ne remonte jamais » a même répondu NON dans une exécution :
+0,3 % de remontée entre 0,58 et 1,04 m, dans le palier où la distance minimale fixe le gain). Le défaut du
+moteur (côté juste 6 sur 14 avec le filtre tel quel) est constaté sur les deux salles
+(`docs/releves/s4/son_maquette_*` : 14, 6 et 14 sur 14).
+
 ## Déplacements et reconnaissance (S3 à S6)
 
 | Mesure | Valeur | Machine | Méthode | Date |
 |--------|--------|---------|---------|------|
 | Taux de reconnaissance sur des personnes laissées de côté | | | validation par personne, `docs/plan-evaluation.md` | |
 | Délai entre la fin du geste et le début du déplacement (médiane, p95) | | | | |
-| Coût de la stéréo, avant et après optimisation (S4) | | | | |
+| Coût de la stéréo (S4) | deux yeux = 2,00 fois un œil (1,97 à 2,05 selon le tour), soit 19,7 ms de GPU en plus sur 39,3 : trois passages à 2,00, 1,98 et 2,04 | A | `salle cout`, voir « Le coût de la stéréo » plus bas ; `docs/releves/s4/cout_releve_photos_*_resume.txt` | 2026-12-26 |
+| Optimisation mesurée avant et après (S4) | fusion de la salle fixe (212 boîtes en 31 maillages) : temps de CPU de l'image stéréo 9,7 puis 19,6 puis 17,4 ms, devenus 5,8 puis 10,1 puis 9,0 ms ; GPU inchangé (39,3 contre 39,2 ms) | A | `salle cout`, six conditions en alternance dans le même processus ; voir « L'optimisation de la salle fixe » | 2026-12-26 |
+| Filtre de tête (HRTF), essayé et comparé (S4) | voir « Le filtre de tête » : côté juste 14 sur 14 sans filtre, 6 sur 14 avec le filtre tel quel, 14 sur 14 avec le filtre et la tête prise en compte | A | `salle son`, `--hrtf`, `--hrtf-tete` | 2026-12-26 |
 | Temps de la tâche chronométrée, par mode et par personne (S5) | | | `docs/ETUDE.md` | |
