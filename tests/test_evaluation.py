@@ -12,11 +12,13 @@ from ml.evaluation import (
     NB_GESTES,
     TEXTE_PANNEAU_VIDE,
     charger_donnees,
+    distance_carree,
     evaluer_lopo,
     formater_texte_panneau,
     main,
     mettre_a_jour_panneau,
     moyenne_et_ecart_type,
+    predire_plus_proche_voisin,
 )
 
 
@@ -161,6 +163,26 @@ class TestEvaluation(unittest.TestCase):
                 f.write("nom,x_m,y_m,z_m,lacet_deg,largeur_m,hauteur_lettre_m,alignement,fond,encre,texte\n")
             with self.assertRaises(ValueError):
                 mettre_a_jour_panneau(sans_reco, nouveau_texte)
+
+    def test_plus_proche_voisin_identique_a_distance_carree(self):
+        import random
+        from ml.constantes import DIMENSION_VECTEUR
+        from ml.evaluation import Essai
+
+        rng = random.Random(7)
+        apprentissage = [
+            Essai(
+                f"P{i // 5}",
+                i % len(GESTES),
+                True,
+                tuple(rng.uniform(-1.0, 1.0) for _ in range(DIMENSION_VECTEUR)),
+            )
+            for i in range(40)
+        ]
+        for _ in range(20):
+            v = tuple(rng.uniform(-1.0, 1.0) for _ in range(DIMENSION_VECTEUR))
+            attendu = min(apprentissage, key=lambda e: distance_carree(v, e.vecteur)).geste_index
+            self.assertEqual(predire_plus_proche_voisin(v, apprentissage), attendu)
 
 
 if __name__ == "__main__":

@@ -96,9 +96,14 @@ def predire_plus_proche_voisin(vecteur, apprentissage):
     meilleur_geste = None
     meilleure_dist = math.inf
     for essai in apprentissage:
-        d = distance_carree(vecteur, essai.vecteur)
-        if d < meilleure_dist:
-            meilleure_dist = d
+        total = 0.0
+        for a, b in zip(vecteur, essai.vecteur):
+            d = a - b
+            total += d * d
+            if total >= meilleure_dist:
+                break
+        else:
+            meilleure_dist = total
             meilleur_geste = essai.geste_index
     return meilleur_geste
 

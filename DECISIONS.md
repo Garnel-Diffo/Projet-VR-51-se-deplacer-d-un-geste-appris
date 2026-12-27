@@ -387,3 +387,17 @@ vérifiée). Ne pas le mettre par défaut sur la foi d'une mesure que l'oreille 
 (`.nkhrtf`) : il ne donne pas de repère devant/derrière, comme attendu. Le retard est mesuré sur un ton
 pur, donc à une période près. Le défaut B est à signaler au moteur : il se corrige là-bas en faisant
 tourner `dx` et `dz` par l'orientation de l'auditeur avant `atan2`.
+
+### D16. Optimiser `evaluer_lopo` sans changer le résultat (prise le 27 décembre, B)
+
+**Problème.** Sur 15 personnes synthétiques (5 gestes, 10 essais par geste, soit 750 essais), `evaluer_lopo` prenait **15 307,09 ms** (médiane de 5 passages). Le profilage (`cProfile`) montre que **525 000 appels** à `distance_carree` représentent **36,397 s sur 37,325 s** (97,5 % du temps total).
+
+**Options.**
+- **A. Introduire `numpy` ou un cache de distances** : ajouterait une dépendance externe ou compliquerait la gestion mémoire.
+- **B. Calcul en ligne avec arrêt anticipé (*branch-and-bound*)** : intégrer la boucle de distance dans `predire_plus_proche_voisin` et interrompre l'accumulation dès que `total >= meilleure_dist`.
+
+**Choix : B.**
+
+**Raison.** Chaque terme `(a - b) * (a - b)` étant positif ou nul, la somme partielle est monotone croissante : s'arrêter dès qu'elle atteint `meilleure_dist` donne exactement le même plus proche voisin (vérifié par un test unitaire dédié), tout en supprimant 525 000 appels de fonction et en divisant le temps médian par **1,81** (**8 466,81 ms** après contre **15 307,09 ms** avant).
+
+**Limite.** L'optimisation reste en Python pur ; avec un jeu de données beaucoup plus grand (plusieurs milliers d'essais), il faudra envisager une matrice de distances précalculée ou un passage en C++.
