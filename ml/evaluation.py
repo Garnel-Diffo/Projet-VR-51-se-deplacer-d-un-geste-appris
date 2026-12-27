@@ -21,6 +21,7 @@ from ml.pretraitement import STATUT_OK, lire_trace_csv, pretraiter
 COLONNE_REJET = len(GESTES)
 NB_GESTES = len(GESTES)
 NB_COLONNES_MATRICE = NB_GESTES + 1
+TEXTE_PANNEAU_VIDE = "RECONNAISSANCE||PAS ENCORE MESURÉE|AUCUNE DONNÉE RÉELLE"
 
 
 @dataclass(frozen=True)
@@ -271,11 +272,63 @@ def formater_rapport(essais, resultats, matrice_totale, tirage_hasard=None):
     return "\n".join(lignes)
 
 
+def formater_texte_panneau(nb_personnes, nb_essais, resultats=None):
+    """Formate le texte du panneau ``reconnaissance`` (<= 20 car./ligne, <= 7 lignes)."""
+    if nb_personnes < 2 or nb_essais <= 0 or not resultats:
+        return TEXTE_PANNEAU_VIDE
+
+    moy_r, _ = moyenne_et_ecart_type([r.taux_reussite for r in resultats])
+    moy_f, _ = moyenne_et_ecart_type([r.taux_faux_deplacement for r in resultats])
+    moy_rj, _ = moyenne_et_ecart_type([r.taux_rejet for r in resultats])
+
+    return "|".join([
+        "RECONNAISSANCE",
+        "",
+        f"RÉUSSITE : {round(moy_r)} %",
+        f"FAUX DÉPLAC. : {round(moy_f)} %",
+        f"REJETS : {round(moy_rj)} %",
+        f"{nb_personnes} PERS., {nb_essais} ESSAIS",
+    ])
+
+
+def mettre_a_jour_panneau(chemin_csv, texte):
+    """Réécrit la seule ligne ``reconnaissance`` d'un fichier panneaux.csv."""
+    with open(chemin_csv, "r", encoding="utf-8", newline="") as f:
+        contenu = f.read()
+
+    lignes = contenu.splitlines(keepends=True)
+    trouve = False
+    nouvelles_lignes = []
+    for ligne in lignes:
+        if ligne.startswith("reconnaissance,"):
+            fin = "\r\n" if ligne.endswith("\r\n") else ("\n" if ligne.endswith("\n") else "")
+            corps = ligne[:-len(fin)] if fin else ligne
+            parties = corps.split(",", 10)
+            if len(parties) < 11:
+                raise ValueError(f"{chemin_csv} : ligne 'reconnaissance' mal formée")
+            parties[10] = texte
+            nouvelles_lignes.append(",".join(parties) + fin)
+            trouve = True
+        else:
+            nouvelles_lignes.append(ligne)
+
+    if not trouve:
+        raise ValueError(f"{chemin_csv} : aucune ligne 'reconnaissance' trouvée")
+
+    with open(chemin_csv, "w", encoding="utf-8", newline="") as f:
+        f.write("".join(nouvelles_lignes))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Évalue la reconnaissance de gestes par plus proche voisin (LOPO)."
     )
     parser.add_argument("dossier", help="Dossier racine des données (ex. donnees/brutes)")
+    parser.add_argument(
+        "--panneau",
+        metavar="FICHIER",
+        help="Met à jour la ligne 'reconnaissance' dans ce fichier panneaux.csv",
+    )
     args = parser.parse_args(argv)
 
     essais = charger_donnees(args.dossier)
@@ -286,11 +339,24 @@ def main(argv=None):
             f"{len(personnes)} personne(s) et {len(essais)} essai(s) trouvés "
             f"(il faut au moins 2 personnes et des essais)."
         )
+        if args.panneau:
+            try:
+                mettre_a_jour_panneau(args.panneau, TEXTE_PANNEAU_VIDE)
+            except ValueError as err:
+                print(str(err), file=sys.stderr)
+                return 1
         return 0
 
     resultats, matrice_totale = evaluer_lopo(essais)
     hasard = evaluer_tirage_hasard(essais)
     print(formater_rapport(essais, resultats, matrice_totale, hasard))
+    if args.panneau:
+        texte = formater_texte_panneau(len(personnes), len(essais), resultats)
+        try:
+            mettre_a_jour_panneau(args.panneau, texte)
+        except ValueError as err:
+            print(str(err), file=sys.stderr)
+            return 1
     return 0
 
 

@@ -10,9 +10,12 @@ from ml.evaluation import (
     COLONNE_REJET,
     NB_COLONNES_MATRICE,
     NB_GESTES,
+    TEXTE_PANNEAU_VIDE,
     charger_donnees,
     evaluer_lopo,
+    formater_texte_panneau,
     main,
+    mettre_a_jour_panneau,
     moyenne_et_ecart_type,
 )
 
@@ -106,6 +109,58 @@ class TestEvaluation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             code = main([tmp])
             self.assertEqual(code, 0)
+
+    def test_texte_panneau_sans_donnees(self):
+        self.assertEqual(formater_texte_panneau(0, 0), TEXTE_PANNEAU_VIDE)
+        self.assertEqual(formater_texte_panneau(1, 5), TEXTE_PANNEAU_VIDE)
+
+    def test_texte_panneau_avec_donnees_et_contraintes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for p in ["P1", "P2", "P3"]:
+                for g in GESTES:
+                    _ecrire_csv(os.path.join(tmp, p, g, "essai_01.csv"), _trace_geste(g))
+            essais = charger_donnees(tmp)
+            resultats, _ = evaluer_lopo(essais)
+            texte = formater_texte_panneau(3, len(essais), resultats)
+            lignes = texte.split("|")
+            self.assertLessEqual(len(lignes), 7)
+            for ligne in lignes:
+                self.assertLessEqual(len(ligne), 20)
+                for c in ligne:
+                    self.assertTrue(
+                        c.isalpha() or c.isdigit() or c in " .,;:!?'\"-+= /()<>_°%",
+                        f"Caractère interdit : {c!r}",
+                    )
+            self.assertIn("RÉUSSITE : 100 %", lignes)
+            self.assertIn("3 PERS., 15 ESSAIS", lignes)
+
+    def test_mise_a_jour_panneau_copie_temporaire(self):
+        contenu_initial = (
+            "nom,x_m,y_m,z_m,lacet_deg,largeur_m,hauteur_lettre_m,alignement,fond,encre,texte\n"
+            "# commentaire\n"
+            "etat,3.00,1.70,-5.95,0,2.4,0.18,centre,#10151c,#fafafa,MAQUETTE\n"
+            "reconnaissance,5.92,1.90,-4.80,-90,1.7,0.09,gauche,#10151c,#fafafa,"
+            + TEXTE_PANNEAU_VIDE
+            + "\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            copie = os.path.join(tmp, "panneaux.csv")
+            with open(copie, "w", encoding="utf-8", newline="") as f:
+                f.write(contenu_initial)
+            nouveau_texte = "RECONNAISSANCE||RÉUSSITE : 84 %|FAUX DÉPLAC. : 6 %|REJETS : 10 %|6 PERS., 150 ESSAIS"
+            mettre_a_jour_panneau(copie, nouveau_texte)
+            with open(copie, "r", encoding="utf-8", newline="") as f:
+                apres = f.read()
+            self.assertEqual(
+                apres,
+                contenu_initial.replace(TEXTE_PANNEAU_VIDE, nouveau_texte),
+            )
+
+            sans_reco = os.path.join(tmp, "sans_reco.csv")
+            with open(sans_reco, "w", encoding="utf-8", newline="") as f:
+                f.write("nom,x_m,y_m,z_m,lacet_deg,largeur_m,hauteur_lettre_m,alignement,fond,encre,texte\n")
+            with self.assertRaises(ValueError):
+                mettre_a_jour_panneau(sans_reco, nouveau_texte)
 
 
 if __name__ == "__main__":
